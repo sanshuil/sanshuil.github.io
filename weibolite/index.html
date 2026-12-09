@@ -275,6 +275,47 @@ nav .gh svg { width: 15px; height: 15px; fill: currentColor; }
   border-radius: 7px 7px 0 0; cursor: pointer;
 }
 .codebox .tabs span.on { background: rgba(255,255,255,.08); color: #fff; }
+
+/* ---------- 实时演示 mock ---------- */
+.cards { height: 300px; overflow: hidden; position: relative; }
+.cards::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
+  background: linear-gradient(to top, var(--bg-elev), transparent); pointer-events: none;
+}
+.wcard {
+  border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+  margin-bottom: 10px; background: var(--bg-elev);
+  animation: cardIn .45s cubic-bezier(.34,1.4,.64,1) both;
+}
+.wcard:hover { border-color: color-mix(in srgb, var(--blue) 30%, transparent); }
+.wcard.leaving { animation: cardOut .3s ease both; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(-14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes cardOut { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+.wcard .head { display: flex; align-items: center; gap: 9px; }
+.wcard .ava { width: 30px; height: 30px; border-radius: 50%; flex: none; }
+.wcard .who { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+.wcard .who .src { font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 99px; color: #fff; }
+.wcard .src.w { background: var(--weibo); } .wcard .src.j { background: #c9a800; }
+.wcard .meta { font-size: 10.5px; color: var(--text-3); margin-left: auto; }
+.wcard .txt { font-size: 12px; margin-top: 7px; line-height: 1.5; }
+.wcard .txt .hl { color: var(--blue); }
+.wcard .foot { display: flex; gap: 16px; margin-top: 7px; font-size: 10.5px; color: var(--text-3); font-weight: 500; }
+.wcard .recall {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 7px;
+  font-size: 10px; font-weight: 600; color: #b25000;
+  background: rgba(255,159,10,.13); padding: 2px 8px; border-radius: 99px;
+}
+@media (prefers-color-scheme: dark) { .wcard .recall { color: #ffb340; background: rgba(255,159,10,.16); } }
+.live {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; font-weight: 600; color: #30d158;
+}
+.live i { width: 6px; height: 6px; border-radius: 50%; background: #30d158; animation: pulse 1.4s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
+.mock .badge { animation: badgePop .5s cubic-bezier(.34,1.6,.64,1); display: inline-block; }
+@keyframes badgePop { 0% { transform: scale(0); } 70% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.mock-tip { text-align: center; font-size: 12.5px; color: var(--text-2); margin-top: 16px; }
+.mock-tip b { color: var(--text); }
 .codebox pre {
   padding: 16px 18px; overflow-x: auto; margin: 0;
   font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.7;
@@ -341,10 +382,10 @@ footer .r a { color: var(--text-2); } footer .r a:hover { color: var(--blue); }
 
 <section class="mock-sec">
   <div class="wrap">
-    <div class="mock" role="img" aria-label="WeiboLite 界面示意">
+    <div class="mock" id="wbMock">
       <div class="bar">
         <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-        <span class="addr">微博简 · 混合流</span>
+        <span class="addr">微博简 · 实时演示</span>
       </div>
       <div class="body">
         <div class="side">
@@ -352,7 +393,7 @@ footer .r a { color: var(--text-2); } footer .r a:hover { color: var(--blue); }
           <div class="item on"><span class="ico i-feed"></span>时间线</div>
           <div class="item"><span class="ico i-search"></span>发现搜索</div>
           <div class="cap">互动</div>
-          <div class="item"><span class="ico i-chat"></span>群聊私信 <span class="badge">3</span></div>
+          <div class="item" id="mockChatItem"><span class="ico i-chat"></span>群聊私信 <span class="badge" id="mockUnread">3</span></div>
           <div class="item"><span class="ico i-jike"></span>即刻</div>
           <div class="cap">通用</div>
           <div class="item"><span class="ico i-gear"></span>设置</div>
@@ -360,42 +401,17 @@ footer .r a { color: var(--text-2); } footer .r a:hover { color: var(--blue); }
         <div class="main">
           <div class="toolbar">
             <span class="crumb">时间线</span>
-            <div class="seg">
-              <span class="on">混合流</span><span>微博</span><span>即刻</span><span>@我</span>
+            <div class="seg" id="mockSeg">
+              <span class="on" data-tab="all">混合流</span><span data-tab="wb">微博</span><span data-tab="jk">即刻</span><span data-tab="at">@我</span>
             </div>
+            <span class="live" id="mockLive"><i></i>实时</span>
           </div>
           <div class="compose">分享新鲜事…（⌘N 唤起发博 Sheet）</div>
-          <div class="card">
-            <div class="head">
-              <span class="ava wb"></span>
-              <span class="who">山间小路 <span class="src w">微博</span></span>
-              <span class="meta">刚刚 · 来自网页版</span>
-            </div>
-            <div class="txt">周末去徒步，山顶的云海太治愈了，九张图根本放不下 <span class="hl">#周末去哪儿#</span></div>
-            <div class="grid3"><div class="cell c1"></div><div class="cell c2"></div><div class="cell c3"></div></div>
-            <div class="foot"><span>🔁 128</span><span>💬 36</span><span>❤️ 892</span></div>
-          </div>
-          <div class="card">
-            <div class="head">
-              <span class="ava jk"></span>
-              <span class="who">雨天读闲书 <span class="src j">即刻</span></span>
-              <span class="meta">2 分钟前</span>
-            </div>
-            <div class="txt">把爬楼时错过的讨论补完了，引用跳来跳去真好玩，谁发明的嵌套五层引用 🤣</div>
-            <div class="foot"><span>👍 21</span><span>💬 5</span></div>
-          </div>
-          <div class="card">
-            <div class="head">
-              <span class="ava rt"></span>
-              <span class="who">咖啡续命指南</span>
-              <span class="meta">刚刚 · 群聊</span>
-            </div>
-            <div class="txt">「今晚八点群里聊新品，不见不散」</div>
-            <div class="recall">🛡 对方已撤回 · 本地保留原文</div>
-          </div>
+          <div class="cards" id="mockCards"></div>
         </div>
       </div>
     </div>
+    <p class="mock-tip">👆 上面是一个可交互演示：点分段控件切换视图，时间线会自动滚动，侧栏红点会冒出来～<b>所有数据均为虚构</b></p>
   </div>
 </section>
 
@@ -508,7 +524,84 @@ tabs.forEach(t => t.addEventListener('click', () => {
   pre.innerHTML = t.textContent === 'REST' ? rest : mcp;
 }));
 
-// 动态拉取最新 Release 下载资产（公开仓库可用；私有仓库自动降级为 Release 页链接）
+// ========== 实时交互演示（数据全部虚构） ==========
+(function () {
+  const cards = document.getElementById('mockCards');
+  const seg = document.getElementById('mockSeg');
+  const badge = document.getElementById('mockUnread');
+  if (!cards) return;
+
+  // 虚构内容池：昵称/博文/话题均为演示用假数据
+  const POOL = [
+    { t: 'wb', who: '云间散步', src: '微博', txt: '把桌面整理成了一屏只有时间线的样子，刷起来心都静了 <span class="hl">#效率工具#</span>', foot: ['🔁 24', '💬 8', '❤️ 132'], grid: true },
+    { t: 'jk', who: '深夜写代码', src: '即刻', txt: '即刻也接进同一个窗口了，左滑右滑就能切平台，比浏览器清爽太多 ⚡️', foot: ['👍 41', '💬 6'] },
+    { t: 'at', who: '被主页挂念的人', src: '@我', txt: '@所有人 这个混合流排得真好看，按时间倒序插在一起居然一点都不乱', foot: ['🔁 7', '💬 15', '❤️ 62'] },
+    { t: 'wb', who: '午后看云', src: '微博', txt: '周末去爬山，山顶的风把一整周的疲惫都吹散了，人还是得定期出门走一走呀', foot: ['🔁 11', '💬 4', '❤️ 209'], grid: true },
+    { t: 'jk', who: '咖啡不加糖', src: '即刻', txt: '刚才在圈子里刷到一张截图，点开大图按 ⌘C 就复制走了，这细节做得太顺手了', foot: ['👍 28', '💬 3'] },
+    { t: 'wb', who: '夜航船', src: '微博', txt: '讨论一个产品细节：引用消息点一下就能跳到原文，再点一下就跳回来，爬楼党的福音', foot: ['🔁 33', '💬 21', '❤️ 178'] },
+    { t: 'at', who: '小红点本点', src: '@我', txt: '@所有人 群聊里被撤回的消息现在还留着，必要时真能派上用场', foot: ['🔁 2', '💬 9', '❤️ 44'] },
+  ];
+  const GRADS = [
+    'linear-gradient(160deg,#c3e5ff,#7fb9ee 55%,#4d8fd6)',
+    'linear-gradient(160deg,#ffe9c9,#f0b76a 55%,#c98c3a)',
+    'linear-gradient(160deg,#d4f0d4,#8cc98c 55%,#57a457)',
+  ];
+  let idx = 0, unread = 3, tab = 'all';
+
+  function makeCard(d) {
+    const el = document.createElement('div');
+    el.className = 'wcard';
+    const grids = d.grid ? `<div class="grid3">${GRADS.map(g => `<div class="cell" style="background:${g}"></div>`).join('')}</div>` : '';
+    el.innerHTML =
+      `<div class="head">
+        <span class="ava" style="background:${d.t === 'jk' ? 'linear-gradient(135deg,#ffe97a,#f7c700)' : d.t === 'at' ? 'linear-gradient(135deg,#a6c8ff,#3d7dff)' : 'linear-gradient(135deg,#ffb257,#ff7a00)'}"></span>
+        <span class="who">${d.who} <span class="src ${d.t === 'jk' ? 'j' : 'w'}">${d.src}</span></span>
+        <span class="meta">刚刚</span>
+      </div>
+      <div class="txt">${d.txt}</div>${grids}
+      <div class="foot">${d.foot.map(f => `<span>${f}</span>`).join('')}</div>`;
+    return el;
+  }
+
+  function push() {
+    const d = POOL[idx % POOL.length];
+    idx++;
+    if (tab !== 'all' && d.t !== tab) return; // 分段过滤
+    // 侧栏未读红点冒出来
+    if (d.t === 'at' || Math.random() < 0.4) {
+      unread = Math.min(99, unread + 1);
+      badge.textContent = unread;
+      badge.style.animation = 'none';
+      void badge.offsetWidth;
+      badge.style.animation = '';
+    }
+    const el = makeCard(d);
+    cards.prepend(el);
+    while (cards.children.length > 3) cards.lastElementChild.remove();
+  }
+
+  // 初始铺 3 张
+  for (let i = 0; i < 3; i++) push();
+
+  // 自动滚动模拟
+  setInterval(push, 3200);
+
+  // 分段控件实时切换
+  seg.addEventListener('click', (e) => {
+    const s = e.target.closest('span[data-tab]');
+    if (!s) return;
+    seg.querySelectorAll('span').forEach(x => x.classList.remove('on'));
+    s.classList.add('on');
+    tab = s.dataset.tab;
+    cards.innerHTML = '';
+    let n = 0;
+    for (let i = 0; i < POOL.length && n < 3; i++) {
+      const d = POOL[(idx + i) % POOL.length];
+      if (tab === 'all' || d.t === tab) { cards.appendChild(makeCard(d)); n++; }
+    }
+    idx += 3;
+  });
+})();
 (async () => {
   const box = document.getElementById('dlBody');
   if (!box) return;
