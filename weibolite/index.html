@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微博简 WeiboLite — 微博 × 即刻 · macOS 原生聚合客户端</title>
+<meta name="description" content="为 macOS 打造的极简原生客户端：微博 + 即刻双平台聚合阅读、群聊私信深度增强、本地 Agent API。Tauri 2 + React 19 + Rust 构建。">
+<link rel="icon" href="app-icon.png">
+<style>
+:root {
+  --bg: #f5f5f7;
+  --bg-elev: #ffffff;
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --text-3: #aeaeb2;
+  --blue: #0071e3;
+  --blue-hover: #0077ed;
+  --weibo: #ff8200;
+  --jike: #ffe411;
+  --jike-deep: #f7c700;
+  --border: rgba(0, 0, 0, .09);
+  --code-bg: #1d1d1f;
+  --radius: 18px;
+  --card-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 28px rgba(0,0,0,.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1c;
+    --bg-elev: #242426;
+    --text: #f5f5f7;
+    --text-2: #98989d;
+    --text-3: #636366;
+    --blue: #2997ff;
+    --blue-hover: #40a3ff;
+    --weibo: #ff9f40;
+    --jike: #ffe411;
+    --jike-deep: #ffe014;
+    --border: rgba(255,255,255,.11);
+    --code-bg: #0d0d0e;
+    --card-shadow: 0 1px 2px rgba(0,0,0,.28), 0 10px 34px rgba(0,0,0,.42);
+  }
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  background: var(--bg); color: var(--text);
+  -webkit-font-smoothing: antialiased; line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- nav ---------- */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+nav .wrap { display: flex; align-items: center; gap: 12px; height: 52px; }
+nav img { width: 26px; height: 26px; border-radius: 7px; }
+nav .name { font-weight: 700; font-size: 15px; letter-spacing: .2px; }
+nav .tag { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+nav .spacer { flex: 1; }
+nav .gh {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13px; font-weight: 600; color: var(--text-2);
+  padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border);
+  transition: all .18s;
+}
+nav .gh:hover { color: var(--text); border-color: var(--text-3); }
+nav .gh svg { width: 15px; height: 15px; fill: currentColor; }
+
+/* ---------- hero ---------- */
+.hero { text-align: center; padding: 88px 24px 40px; }
+.hero .big-icon {
+  width: 96px; height: 96px; border-radius: 24px;
+  box-shadow: 0 14px 44px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.08);
+  margin-bottom: 30px;
+}
+.hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 800; letter-spacing: -.022em; line-height: 1.12; }
+.hero h1 .grad {
+  background: linear-gradient(92deg, var(--weibo) 8%, #ff6a00 44%, var(--jike-deep) 92%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero .sub {
+  font-size: 17px; color: var(--text-2); margin: 16px auto 0; max-width: 560px;
+}
+.hero .pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 24px; }
+.hero .pill {
+  font-size: 12.5px; font-weight: 600; padding: 5px 13px; border-radius: 99px;
+  border: 1px solid var(--border); color: var(--text-2); background: var(--bg-elev);
+}
+.hero .pill.b { color: var(--blue); border-color: color-mix(in srgb, var(--blue) 35%, transparent); }
+.hero .pill.w { color: var(--weibo); border-color: color-mix(in srgb, var(--weibo) 40%, transparent); }
+.hero .pill.j { color: #a38800; border-color: color-mix(in srgb, var(--jike-deep) 60%, transparent); }
+@media (prefers-color-scheme: dark) { .hero .pill.j { color: var(--jike); } }
+.hero .cta { margin-top: 32px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 600; padding: 11px 26px; border-radius: 99px;
+  transition: all .18s; cursor: pointer;
+}
+.btn.primary { background: var(--blue); color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, var(--blue) 36%, transparent); }
+.btn.primary:hover { background: var(--blue-hover); transform: translateY(-1px); }
+.btn.ghost { border: 1px solid var(--border); color: var(--text-2); }
+.btn.ghost:hover { color: var(--text); border-color: var(--text-3); }
+.btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+/* ---------- mock window ---------- */
+.mock-sec { padding: 28px 0 10px; }
+.mock {
+  max-width: 860px; margin: 0 auto; border-radius: 14px; overflow: hidden;
+  box-shadow: var(--card-shadow); border: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+.mock .bar {
+  height: 34px; display: flex; align-items: center; padding: 0 14px; gap: 7px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-elev) 82%, transparent);
+}
+.mock .dot { width: 11px; height: 11px; border-radius: 50%; }
+.mock .dot.r { background: #ff5f57; } .mock .dot.y { background: #febc2e; } .mock .dot.g { background: #28c840; }
+.mock .bar .addr {
+  flex: 1; max-width: 300px; margin: 0 auto; text-align: center;
+  font-size: 11.5px; color: var(--text-3); font-weight: 500;
+}
+.mock .body { display: flex; min-height: 420px; }
+.mock .side {
+  width: 178px; border-right: 1px solid var(--border); padding: 12px 10px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.mock .side .cap { font-size: 10.5px; font-weight: 700; color: var(--text-3); padding: 8px 10px 4px; letter-spacing: .4px; }
+.mock .side .item {
+  display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 500;
+  padding: 7px 10px; border-radius: 8px; color: var(--text-2);
+}
+.mock .side .item .ico { width: 16px; height: 16px; border-radius: 4.5px; opacity: .85; }
+.mock .side .item.on { background: color-mix(in srgb, var(--blue) 13%, transparent); color: var(--text); font-weight: 600; }
+.mock .side .item.on .ico { background: var(--blue); }
+.i-feed { background: var(--weibo); } .i-search { background: #8e8e93; }
+.i-chat { background: #30d158; } .i-jike { background: var(--jike-deep); }
+.i-gear { background: #8e8e93; }
+.mock .side .badge {
+  margin-left: auto; font-size: 10px; font-weight: 700; color: #fff;
+  background: #ff453a; padding: 1px 7px; border-radius: 99px;
+}
+.mock .main { flex: 1; padding: 14px 18px; overflow: hidden; }
+.mock .toolbar {
+  display: flex; align-items: center; gap: 8px; padding-bottom: 12px; margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.mock .toolbar .crumb { font-size: 13px; font-weight: 700; }
+.mock .seg {
+  display: flex; gap: 2px; margin-left: 10px; background: var(--bg);
+  border-radius: 8px; padding: 2px; border: 1px solid var(--border);
+}
+.mock .seg span { font-size: 11.5px; font-weight: 600; padding: 3px 11px; border-radius: 6px; color: var(--text-2); }
+.mock .seg .on { background: var(--bg-elev); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.10); }
+.mock .compose {
+  font-size: 12.5px; color: var(--text-3);
+  border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; margin-bottom: 14px;
+}
+.mock .card {
+  border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; margin-bottom: 12px;
+}
+.mock .card .head { display: flex; align-items: center; gap: 10px; }
+.mock .ava { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+.ava.wb { background: linear-gradient(135deg, #ffb257, #ff7a00); }
+.ava.jk { background: linear-gradient(135deg, #ffe97a, #f7c700); }
+.ava.rt { background: linear-gradient(135deg, #7ab8ff, #3d7dff); }
+.mock .card .who { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.mock .card .who .src {
+  font-size: 9.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; color: #fff;
+}
+.src.w { background: var(--weibo); } .src.j { background: #c9a800; }
+.mock .card .meta { font-size: 11px; color: var(--text-3); margin-left: auto; }
+.mock .card .txt { font-size: 13px; margin-top: 9px; line-height: 1.55; color: var(--text); }
+.mock .card .txt .hl { color: var(--blue); }
+.mock .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 10px; }
+.mock .grid3 .cell { height: 74px; border-radius: 8px; }
+.c1 { background: linear-gradient(160deg, #c3e5ff, #7fb9ee 55%, #4d8fd6); }
+.c2 { background: linear-gradient(160deg, #ffe9c9, #f0b76a 55%, #c98c3a); }
+.c3 { background: linear-gradient(160deg, #d4f0d4, #8cc98c 55%, #57a457); }
+.mock .foot { display: flex; gap: 22px; margin-top: 10px; font-size: 11.5px; color: var(--text-3); font-weight: 500; }
+.mock .quote {
+  margin-top: 9px; border-left: 3px solid color-mix(in srgb, var(--weibo) 55%, transparent);
+  background: color-mix(in srgb, var(--weibo) 7%, transparent);
+  border-radius: 0 8px 8px 0; padding: 8px 11px; font-size: 12px; color: var(--text-2);
+}
+.mock .quote b { color: var(--text); font-weight: 600; }
+.mock .recall {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 9px;
+  font-size: 11px; font-weight: 600; color: #b25000;
+  background: rgba(255, 159, 10, .13); padding: 3px 10px; border-radius: 99px;
+}
+@media (prefers-color-scheme: dark) {
+  .mock .recall { color: #ffb340; background: rgba(255, 159, 10, .16); }
+}
+
+/* ---------- features ---------- */
+.features { padding: 72px 0 8px; }
+.sec-head { text-align: center; margin-bottom: 40px; }
+.sec-head h2 { font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -.018em; }
+.sec-head p { color: var(--text-2); margin-top: 10px; font-size: 16px; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.fcard {
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 24px; transition: transform .2s, box-shadow .2s;
+}
+.fcard:hover { transform: translateY(-3px); box-shadow: var(--card-shadow); }
+.fcard .fi {
+  width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center;
+  justify-content: center; font-size: 20px; margin-bottom: 14px;
+}
+.fi.mixed { background: linear-gradient(135deg, rgba(255,130,0,.16), rgba(247,199,0,.22)); }
+.fi.chat { background: rgba(48,209,88,.15); }
+.fi.shield { background: rgba(255,159,10,.15); }
+.fi.agent { background: rgba(0,113,227,.12); }
+.fi.native { background: rgba(142,142,147,.15); }
+.fi.img { background: rgba(94,92,230,.14); }
+.fcard h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 7px; }
+.fcard p { font-size: 13.5px; color: var(--text-2); }
+.fcard code {
+  font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 11.5px;
+  background: var(--bg); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px;
+  color: var(--text);
+}
+
+/* ---------- api ---------- */
+.api { padding: 72px 0 8px; }
+.api .cols { display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; align-items: center; }
+@media (max-width: 860px) { .api .cols { grid-template-columns: 1fr; } }
+.api .lead { font-size: 15px; color: var(--text-2); }
+.api .lead b { color: var(--text); }
+.api ul { list-style: none; margin-top: 18px; display: grid; gap: 11px; }
+.api li { display: flex; gap: 10px; font-size: 14px; color: var(--text-2); }
+.api li::before { content: "✓"; color: #30d158; font-weight: 800; flex: none; }
+.codebox {
+  background: var(--code-bg); border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.08); box-shadow: var(--card-shadow);
+}
+.codebox .tabs { display: flex; gap: 2px; padding: 9px 12px 0; }
+.codebox .tabs span {
+  font-size: 11px; font-weight: 600; color: #98989d; padding: 5px 12px;
+  border-radius: 7px 7px 0 0; cursor: pointer;
+}
+.codebox .tabs span.on { background: rgba(255,255,255,.08); color: #fff; }
+.codebox pre {
+  padding: 16px 18px; overflow-x: auto; margin: 0;
+  font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.7;
+  color: #d1d1d6; tab-size: 2;
+}
+.codebox pre .c { color: #6a9955; } .codebox pre .k { color: #569cd6; }
+.codebox pre .s { color: #ce9178; } .codebox pre .m { color: #b5cea8; }
+.codebox pre .u { color: #4ec9b0; }
+
+/* ---------- footer ---------- */
+footer { margin-top: 88px; border-top: 1px solid var(--border); padding: 34px 0 44px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+footer .l { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); }
+footer img { width: 22px; height: 22px; border-radius: 6px; }
+footer .r { font-size: 12px; color: var(--text-3); }
+footer .r a { color: var(--text-2); } footer .r a:hover { color: var(--blue); }
+
+@media (max-width: 740px) {
+  .mock .side { display: none; }
+  .hero { padding-top: 60px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <img src="app-icon.png" alt="WeiboLite">
+    <div>
+      <div class="name">微博简 WeiboLite</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="gh" href="https://github.com/sanshuil/weibolite" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+
+<header class="hero">
+  <img class="big-icon" src="app-icon.png" alt="WeiboLite 图标">
+  <h1>微博 × 即刻<br>装进一个<span class="grad">原生 macOS 窗口</span></h1>
+  <p class="sub">极简、纯净、顺手。混合时间线一次刷完两个平台，群聊私信深度增强，还有一套为 AI Agent 准备的本地接口。</p>
+  <div class="pills">
+    <span class="pill w">微博 🐱</span>
+    <span class="pill j">即刻 ⚡️</span>
+    <span class="pill b">Agent · MCP</span>
+    <span class="pill">Tauri 2 + React 19 + Rust</span>
+    <span class="pill">~6 MB</span>
+    <span class="pill">深浅色自适应</span>
+  </div>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/sanshuil/weibolite" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      查看源码
+    </a>
+    <a class="btn ghost" href="#features">了解特性</a>
+  </div>
+</header>
+
+<section class="mock-sec">
+  <div class="wrap">
+    <div class="mock" role="img" aria-label="WeiboLite 界面示意">
+      <div class="bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="addr">微博简 · 混合流</span>
+      </div>
+      <div class="body">
+        <div class="side">
+          <div class="cap">浏览</div>
+          <div class="item on"><span class="ico i-feed"></span>时间线</div>
+          <div class="item"><span class="ico i-search"></span>发现搜索</div>
+          <div class="cap">互动</div>
+          <div class="item"><span class="ico i-chat"></span>群聊私信 <span class="badge">3</span></div>
+          <div class="item"><span class="ico i-jike"></span>即刻</div>
+          <div class="cap">通用</div>
+          <div class="item"><span class="ico i-gear"></span>设置</div>
+        </div>
+        <div class="main">
+          <div class="toolbar">
+            <span class="crumb">时间线</span>
+            <div class="seg">
+              <span class="on">混合流</span><span>微博</span><span>即刻</span><span>@我</span>
+            </div>
+          </div>
+          <div class="compose">分享新鲜事…（⌘N 唤起发博 Sheet）</div>
+          <div class="card">
+            <div class="head">
+              <span class="ava wb"></span>
+              <span class="who">山间小路 <span class="src w">微博</span></span>
+              <span class="meta">刚刚 · 来自网页版</span>
+            </div>
+            <div class="txt">周末去徒步，山顶的云海太治愈了，九张图根本放不下 <span class="hl">#周末去哪儿#</span></div>
+            <div class="grid3"><div class="cell c1"></div><div class="cell c2"></div><div class="cell c3"></div></div>
+            <div class="foot"><span>🔁 128</span><span>💬 36</span><span>❤️ 892</span></div>
+          </div>
+          <div class="card">
+            <div class="head">
+              <span class="ava jk"></span>
+              <span class="who">雨天读闲书 <span class="src j">即刻</span></span>
+              <span class="meta">2 分钟前</span>
+            </div>
+            <div class="txt">把爬楼时错过的讨论补完了，引用跳来跳去真好玩，谁发明的嵌套五层引用 🤣</div>
+            <div class="foot"><span>👍 21</span><span>💬 5</span></div>
+          </div>
+          <div class="card">
+            <div class="head">
+              <span class="ava rt"></span>
+              <span class="who">咖啡续命指南</span>
+              <span class="meta">刚刚 · 群聊</span>
+            </div>
+            <div class="txt">「今晚八点群里聊新品，不见不散」</div>
+            <div class="recall">🛡 对方已撤回 · 本地保留原文</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>为重度用户而生的细节</h2>
+      <p>不是一个套壳网页，而是贴着 macOS 和社区使用习惯打磨的原生客户端。</p>
+    </div>
+    <div class="fgrid">
+      <div class="fcard">
+        <div class="fi mixed">🌊</div>
+        <h3>混合时间线</h3>
+        <p>微博关注流 × 即刻关注流按时间倒序混排，卡片标注来源，滚到底自动双端翻页；配合热搜榜、多频道推荐流与即刻「推荐发现」。</p>
+      </div>
+      <div class="fcard">
+        <div class="fi chat">💬</div>
+        <h3>群聊与私信，深度增强</h3>
+        <p>多层引用<b>双向跳转</b>并可原地展开全文；群资料面板（群号 / 公告 / 成员 / 共享图片）；会话内按内容、昵称、日期多维搜索；可屏蔽入群、升级、早鸟等系统噪音。</p>
+      </div>
+      <div class="fcard">
+        <div class="fi shield">🛡️</div>
+        <h3>防撤回 · 防秒删 · 防编辑</h3>
+        <p>本地归档留底：对方撤回后仍能看到原文；浏览过的微博被删或转私密时自动回退快照；正文被编辑时提供「对比历史版本」。</p>
+      </div>
+      <div class="fcard">
+        <div class="fi agent">🤖</div>
+        <h3>本地 Agent 接口</h3>
+        <p>内置 <code>127.0.0.1:27149</code> 服务，REST 与 MCP JSON-RPC 双协议：刷时间线、发博、读群聊、查热搜、发即刻动态，任何 Agent 都能接入。</p>
+      </div>
+      <div class="fcard">
+        <div class="fi native">🖥</div>
+        <h3>macOS 原生质感</h3>
+        <p>NSVisualEffectView 毛玻璃侧边栏、统一工具栏 + Segmented Control、原生菜单栏与 <code>⌘N</code> <code>⌘R</code> <code>⌘F</code> 快捷键、右键上下文菜单、深浅色三档。</p>
+      </div>
+      <div class="fcard">
+        <div class="fi img">🖼</div>
+        <h3>图片体验</h3>
+        <p>点开灯箱左右切图、长图滚动缩放，<code>⌘C</code> 直接把图片复制进剪贴板；反盗链图片代理带 LRU 内存缓存，重复打开零延迟。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="api">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <div class="sec-head" style="text-align:left;margin-bottom:0">
+          <h2>给 Agent 的一等公民接口</h2>
+        </div>
+        <p class="lead" style="margin-top:14px">App 运行即启动本地服务，<b>仅监听环回地址</b>，可选 Bearer Token 鉴权。让自动化脚本、Claude Desktop 或任何 MCP 客户端直接操作你的社交信息流。</p>
+        <ul>
+          <li>REST：<code>/timeline</code> <code>/chats</code> <code>/search</code> <code>/hot_search</code> …</li>
+          <li>MCP：13 个工具（含即刻发帖、评论、点赞、圈子检索）</li>
+          <li>凭据只存本机，不上传任何服务器</li>
+        </ul>
+      </div>
+      <div class="codebox">
+        <div class="tabs"><span class="on">REST</span><span>MCP</span></div>
+<pre><span class="c"># 健康检查</span>
+curl http://127.0.0.1:27149/health
+
+<span class="c"># 拉取混合时间线</span>
+curl <span class="s">"http://127.0.0.1:27149/timeline?count=10"</span>
+
+<span class="c"># 读某个群的最新消息</span>
+curl <span class="s">"http://127.0.0.1:27149/chat?id=4825…&amp;cursor="</span>
+
+<span class="c"># 发一条微博</span>
+curl -X POST http://127.0.0.1:27149/status \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"text": "来自 WeiboLite Agent 的动态 ✨"}'</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="l">
+      <img src="app-icon.png" alt="">
+      <span>微博简 WeiboLite · MIT License</span>
+    </div>
+    <div class="r">
+      非官方第三方客户端，仅供学习研究 · <a href="https://github.com/sanshuil/weibolite" target="_blank" rel="noopener">源码</a> · 凭据仅存储于本机
+    </div>
+  </div>
+</footer>
+
+<script>
+// REST / MCP 代码切换
+const tabs = document.querySelectorAll('.codebox .tabs span');
+const pre = document.querySelector('.codebox pre');
+const rest = pre.innerHTML;
+const mcp = `<span class="c"># MCP JSON-RPC 2.0 — tools/list</span>
+curl -X POST http://127.0.0.1:27149/rpc \\
+  -H <span class="s">"Content-Type: application/json"</span> \\
+  -d <span class="s">'{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</span>
+
+<span class="c"># 让 Agent 读即刻关注流</span>
+curl -X POST http://127.0.0.1:27149/rpc \\
+  -H <span class="s">"Content-Type: application/json"</span> \\
+  -d <span class="s">'{"jsonrpc":"2.0","id":2,"method":"tools/call",
+       "params":{"name":"jike_get_feed",
+                 "arguments":{"limit":10}}}'</span>`;
+tabs.forEach(t => t.addEventListener('click', () => {
+  tabs.forEach(x => x.classList.remove('on'));
+  t.classList.add('on');
+  pre.innerHTML = t.textContent === 'REST' ? rest : mcp;
+}));
+</script>
+</body>
+</html>
