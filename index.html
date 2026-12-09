@@ -3,9 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>sanshuil</title>
-<meta name="description" content="sanshuil 的个人页面">
-<link rel="icon" href="weibolite/app-icon.png">
+<title>sanshuil · 项目</title>
+<meta name="description" content="sanshuil 的项目主页">
 <style>
 :root {
   --bg: #f5f5f7;
@@ -13,8 +12,6 @@
   --text: #1d1d1f;
   --text-2: #6e6e73;
   --text-3: #aeaeb2;
-  --blue: #0071e3;
-  --blue-hover: #0077ed;
   --border: rgba(0, 0, 0, .09);
   --shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 34px rgba(0,0,0,.08);
 }
@@ -25,8 +22,6 @@
     --text: #f5f5f7;
     --text-2: #98989d;
     --text-3: #636366;
-    --blue: #2997ff;
-    --blue-hover: #40a3ff;
     --border: rgba(255,255,255,.11);
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 40px rgba(0,0,0,.45);
   }
@@ -35,49 +30,95 @@
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", sans-serif;
   background: var(--bg); color: var(--text);
-  min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  padding: 32px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  padding: 72px 24px 48px; line-height: 1.6; -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
-.card {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 24px; box-shadow: var(--shadow);
-  padding: 52px 44px; text-align: center; max-width: 400px; width: 100%;
+.avatar {
+  width: 72px; height: 72px; border-radius: 22px;
+  background: linear-gradient(135deg, #4f7cff, #8b5cf6 55%, #f472b6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; color: #fff; box-shadow: 0 10px 30px rgba(79,124,255,.35);
 }
-.card img { width: 76px; height: 76px; border-radius: 19px; box-shadow: 0 8px 24px rgba(0,0,0,.14); }
-.card h1 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin-top: 22px; }
-.card p { font-size: 15px; color: var(--text-2); margin-top: 8px; }
-.card .links { margin-top: 30px; display: grid; gap: 10px; }
-.card .row {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 13px 18px; border-radius: 13px;
-  border: 1px solid var(--border); font-size: 14.5px; font-weight: 600;
-  transition: all .18s; color: var(--text-2);
+h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-top: 18px; }
+.sub { font-size: 14.5px; color: var(--text-2); margin-top: 6px; }
+.sub a { color: var(--text-2); border-bottom: 1px solid var(--border); }
+.sub a:hover { color: var(--text); }
+
+.grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px; max-width: 860px; width: 100%; margin-top: 46px;
 }
-.card .row:hover { color: var(--text); border-color: var(--text-3); transform: translateY(-1px); }
-.card .row.primary {
-  background: var(--blue); color: #fff; border-color: transparent;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--blue) 36%, transparent);
+.project {
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+  box-shadow: var(--shadow); padding: 26px;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+  display: block;
 }
-.card .row.primary:hover { background: var(--blue-hover); color: #fff; }
-.card .row .emo { font-size: 17px; }
+.project:hover { transform: translateY(-3px); border-color: var(--text-3); }
+.project .head { display: flex; align-items: center; gap: 14px; }
+.project .icon {
+  width: 52px; height: 52px; border-radius: 14px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 25px;
+}
+.p-weibo .icon { background: linear-gradient(135deg, #ffb257, #ff7a00); }
+.p-desk .icon { background: linear-gradient(135deg, #7a97ff, #4f7cff); }
+.project h2 { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.project .role { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.project .desc { font-size: 13.5px; color: var(--text-2); margin-top: 13px; }
+.project .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.project .tag {
+  font-size: 11px; font-weight: 600; color: var(--text-2);
+  border: 1px solid var(--border); border-radius: 99px; padding: 3px 10px;
+}
+.project .go {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700; color: #0071e3; margin-top: 16px;
+}
+@media (prefers-color-scheme: dark) { .project .go { color: #2997ff; } }
+footer { margin-top: 52px; font-size: 12px; color: var(--text-3); }
 </style>
 </head>
 <body>
-  <main class="card">
-    <img src="weibolite/app-icon.png" alt="WeiboLite">
-    <h1>sanshuil</h1>
-    <p>微博简 WeiboLite 开发者</p>
-    <div class="links">
-      <a class="row primary" href="weibolite/">
-        <span>打开 WeiboLite 项目页</span>
-        <span class="emo">🐾</span>
-      </a>
-      <a class="row" href="https://github.com/sanshuil/weibolite" target="_blank" rel="noopener">
-        <span>GitHub · sanshuil/weibolite</span>
-        <span class="emo">↗</span>
-      </a>
-    </div>
-  </main>
+  <div class="avatar">S</div>
+  <h1>sanshuil</h1>
+  <p class="sub">macOS 原生应用 · <a href="https://github.com/sanshuil" target="_blank" rel="noopener">github.com/sanshuil</a></p>
+
+  <div class="grid">
+    <a class="project p-weibo" href="weibolite/">
+      <div class="head">
+        <div class="icon">🐾</div>
+        <div>
+          <h2>微博简 WeiboLite</h2>
+          <div class="role">微博 × 即刻 · 原生聚合客户端</div>
+        </div>
+      </div>
+      <p class="desc">混合时间线、群聊私信深度增强（防撤回 / 引用跳转 / 会话搜索）、本地 Agent 接口（REST + MCP）。Tauri 2 + React 19 + Rust 构建。</p>
+      <div class="tags">
+        <span class="tag">Tauri 2</span><span class="tag">React 19</span><span class="tag">Rust</span>
+        <span class="tag">MCP</span><span class="tag">macOS</span>
+      </div>
+      <span class="go">查看项目页 →</span>
+    </a>
+
+    <a class="project p-desk" href="deskveil/">
+      <div class="head">
+        <div class="icon">🔒</div>
+        <div>
+          <h2>栖幕 DeskVeil</h2>
+          <div class="role">离开也照常运行的锁屏控制台</div>
+        </div>
+      </div>
+      <p class="desc">锁屏时让 AI 编程、编译与后台任务照常运行，毛玻璃或透明随时看进度，一键解锁。自动感知 Claude Code / Codex / DSH / Alma 会话。</p>
+      <div class="tags">
+        <span class="tag">Swift 6</span><span class="tag">SwiftUI</span><span class="tag">AppKit</span>
+        <span class="tag">MCP</span><span class="tag">macOS</span>
+      </div>
+      <span class="go">查看项目页 →</span>
+    </a>
+  </div>
+
+  <footer>© sanshuil · GitHub Pages</footer>
 </body>
 </html>
