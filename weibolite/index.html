@@ -276,6 +276,54 @@ nav .gh svg { width: 15px; height: 15px; fill: currentColor; }
 }
 .codebox .tabs span.on { background: rgba(255,255,255,.08); color: #fff; }
 
+
+/* ---------- 五视图 mock ---------- */
+.mock .side .item{cursor:pointer;user-select:none}
+.mock .side .item:active{transform:scale(.97)}
+.pane{display:none;height:100%}
+.pane.on{display:block;animation:paneIn .3s ease}
+@keyframes paneIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.searchbox{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--text-3);border:1px solid var(--border);border-radius:10px;padding:9px 13px;margin-bottom:12px;background:var(--bg-elev)}
+.searchbox em{margin-left:auto;font-style:normal;font-size:10.5px;border:1px solid var(--border);border-radius:5px;padding:1px 6px}
+.hotlist{display:grid;gap:7px}
+.hotitem{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:8px 11px;border:1px solid var(--border);border-radius:10px;background:var(--bg-elev)}
+.hotitem .rk{font-size:11px;font-weight:800;color:var(--text-3);width:18px;text-align:center}
+.hotitem .rk.hot{color:#ff3b30}.hotitem .rk.new{color:#ff9500}.hotitem .rk.boom{color:#ff2d55}
+.hotitem .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hotitem .n{margin-left:auto;font-size:10.5px;color:var(--text-3);flex:none}
+.chatwrap{display:flex;height:326px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg-elev)}
+.chatlist{width:172px;border-right:1px solid var(--border);overflow:hidden}
+.clitem{display:flex;gap:9px;align-items:center;padding:10px 11px;cursor:pointer;border-bottom:1px solid var(--border)}
+.clitem.on{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.clitem .ca{width:30px;height:30px;border-radius:50%;flex:none}
+.clitem .cn{font-size:12px;font-weight:600;overflow:hidden}
+.clitem .cp{font-size:10px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chatmain{flex:1;display:flex;flex-direction:column}
+.chatmsgs{flex:1;padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:76%;font-size:12px;padding:8px 11px;border-radius:13px;line-height:1.5;animation:bubIn .3s cubic-bezier(.34,1.4,.64,1) both}
+.bub.other{align-self:flex-start;background:var(--bg);border:1px solid var(--border)}
+.bub.me{align-self:flex-end;background:var(--blue);color:#fff}
+@keyframes bubIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.typing{display:inline-flex;gap:3px;align-items:center}
+.typing i{width:5px;height:5px;border-radius:50%;background:var(--text-3);animation:tp 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes tp{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.chatinput{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-3);border-top:1px solid var(--border);padding:9px 12px}
+.chatinput em{margin-left:auto;font-style:normal;font-size:10px;border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+.jkfeed{display:grid;gap:10px}
+.jkcard{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--bg-elev);animation:cardIn .45s cubic-bezier(.34,1.4,.64,1) both}
+.jkcard .jh{display:flex;align-items:center;gap:8px}
+.jkcard .ja{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#ffe97a,#f7c700)}
+.jkcard .jn{font-size:12px;font-weight:700}
+.jkcard .jt{font-size:11.5px;margin-top:7px;line-height:1.55}
+.jkcard .jt .tag{color:#a38800;font-weight:600}
+.jkcard .jf{display:flex;gap:14px;margin-top:7px;font-size:10.5px;color:var(--text-3)}
+.settings-mock{display:grid;gap:8px}
+.srow{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;padding:11px 14px;border:1px solid var(--border);border-radius:11px;background:var(--bg-elev)}
+.srow span{color:var(--text-2)}
+.srow b{font-weight:600}
+.srow b.ok{color:#30d158}
+
 /* ---------- 实时演示 mock ---------- */
 .cards { height: 300px; overflow: hidden; position: relative; }
 .cards::after {
@@ -388,26 +436,61 @@ footer .r a { color: var(--text-2); } footer .r a:hover { color: var(--blue); }
         <span class="addr">微博简 · 实时演示</span>
       </div>
       <div class="body">
-        <div class="side">
+        <div class="side" id="mockNav">
           <div class="cap">浏览</div>
-          <div class="item on"><span class="ico i-feed"></span>时间线</div>
-          <div class="item"><span class="ico i-search"></span>发现搜索</div>
+          <div class="item on" data-view="feed"><span class="ico i-feed"></span>时间线</div>
+          <div class="item" data-view="discover"><span class="ico i-search"></span>发现搜索</div>
           <div class="cap">互动</div>
-          <div class="item" id="mockChatItem"><span class="ico i-chat"></span>群聊私信 <span class="badge" id="mockUnread">3</span></div>
-          <div class="item"><span class="ico i-jike"></span>即刻</div>
+          <div class="item" data-view="chat"><span class="ico i-chat"></span>群聊私信 <span class="badge" id="mockUnread">3</span></div>
+          <div class="item" data-view="jike"><span class="ico i-jike"></span>即刻</div>
           <div class="cap">通用</div>
-          <div class="item"><span class="ico i-gear"></span>设置</div>
+          <div class="item" data-view="settings"><span class="ico i-gear"></span>设置</div>
         </div>
         <div class="main">
-          <div class="toolbar">
-            <span class="crumb">时间线</span>
-            <div class="seg" id="mockSeg">
-              <span class="on" data-tab="all">混合流</span><span data-tab="wb">微博</span><span data-tab="jk">即刻</span><span data-tab="at">@我</span>
+          <!-- 视图：时间线 -->
+          <div class="pane on" data-pane="feed">
+            <div class="toolbar">
+              <span class="crumb">时间线</span>
+              <div class="seg" id="mockSeg">
+                <span class="on" data-tab="all">混合流</span><span data-tab="wb">微博</span><span data-tab="jk">即刻</span><span data-tab="at">@我</span>
+              </div>
+              <span class="live" id="mockLive"><i></i>实时</span>
             </div>
-            <span class="live" id="mockLive"><i></i>实时</span>
+            <div class="compose">分享新鲜事…（⌘N 唤起发博 Sheet）</div>
+            <div class="cards" id="mockCards"></div>
           </div>
-          <div class="compose">分享新鲜事…（⌘N 唤起发博 Sheet）</div>
-          <div class="cards" id="mockCards"></div>
+          <!-- 视图：发现搜索 -->
+          <div class="pane" data-pane="discover">
+            <div class="toolbar"><span class="crumb">发现</span><span class="live"><i></i>热搜刷新中</span></div>
+            <div class="searchbox">🔍 <span>搜索微博 / 用户 / 话题</span><em>⌘F</em></div>
+            <div class="hotlist" id="mockHot"></div>
+          </div>
+          <!-- 视图：群聊私信（打字机） -->
+          <div class="pane" data-pane="chat">
+            <div class="chatwrap">
+              <div class="chatlist" id="mockChatList"></div>
+              <div class="chatmain">
+                <div class="chatmsgs" id="mockMsgs"></div>
+                <div class="chatinput">说点什么…<em>Enter 发送</em></div>
+              </div>
+            </div>
+          </div>
+          <!-- 视图：即刻 -->
+          <div class="pane" data-pane="jike">
+            <div class="toolbar"><span class="crumb">即刻</span><span class="live"><i></i>实时</span></div>
+            <div class="jkfeed" id="mockJike"></div>
+          </div>
+          <!-- 视图：设置 -->
+          <div class="pane" data-pane="settings">
+            <div class="toolbar"><span class="crumb">设置</span></div>
+            <div class="settings-mock">
+              <div class="srow"><span>账号</span><b>已连接 · 微博 + 即刻</b></div>
+              <div class="srow"><span>外观</span><b>跟随系统</b></div>
+              <div class="srow"><span>阅读密度</span><b>标准</b></div>
+              <div class="srow"><span>Agent 服务</span><b class="ok">● 运行中 · 127.0.0.1:27149</b></div>
+              <div class="srow"><span>本地归档</span><b>1,248 条 · 38.2 MB</b></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -586,7 +669,85 @@ tabs.forEach(t => t.addEventListener('click', () => {
   // 自动滚动模拟
   setInterval(push, 3200);
 
-  // 分段控件实时切换
+  
+// ---------- 五视图切换 ----------
+  const panes = document.querySelectorAll('.pane');
+  const navItems = document.querySelectorAll('#mockNav .item[data-view]');
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      navItems.forEach(x => x.classList.remove('on'));
+      item.classList.add('on');
+      const v = item.dataset.view;
+      panes.forEach(pn => pn.classList.toggle('on', pn.dataset.pane === v));
+    });
+  });
+
+  // 发现搜索：热搜榜（虚构）
+  const HOT = [
+    ['1','混合时间线真香','98.2万', 'boom'], ['2','即时通讯效率工具','76.5万','hot'],
+    ['3','今日份的云','52.1万','new'], ['4','开源客户端','41.3万',''],
+    ['5','桌面应用设计','33.8万',''], ['6','本地 Agent','28.4万','hot'],
+  ];
+  const hotEl = document.getElementById('mockHot');
+  if (hotEl) {
+    hotEl.innerHTML = HOT.map(([rk, t, n, cls]) =>
+      `<div class="hotitem"><span class="rk ${cls}">${rk}</span><span class="t">${t}</span><span class="n">${n}</span></div>`
+    ).join('');
+  }
+
+  // 群聊私信：会话列表 + 打字机
+  const CL = [
+    { n: '深夜写代码', p: '引用跳转太好玩了', c: 'linear-gradient(135deg,#7ab8ff,#3d7dff)' },
+    { n: '周末撸猫团', p: '刚发了一张新图', c: 'linear-gradient(135deg,#c8a2ff,#8b5cf6)' },
+    { n: '产品吐槽局', p: '赞同，两栏最舒服', c: 'linear-gradient(135deg,#ffb257,#ff7a00)' },
+  ];
+  const chatList = document.getElementById('mockChatList');
+  if (chatList) {
+    chatList.innerHTML = CL.map((c, i) =>
+      `<div class="clitem${i === 0 ? ' on' : ''}"><span class="ca" style="background:${c.c}"></span><div><div class="cn">${c.n}</div><div class="cp">${c.p}</div></div></div>`
+    ).join('');
+  }
+  const msgs = document.getElementById('mockMsgs');
+  const SCRIPT = [
+    { who: 'other', txt: '听说引用消息可以双向跳转了？' },
+    { who: 'me', txt: '对的，点引用直接跳原消息，再点一下就跳回来' },
+    { who: 'other', txt: '而且被撤回的还会留底，太细节了' },
+    { who: 'me', txt: '还支持全文展开，长引用不用爬楼了' },
+  ];
+  let si = 0;
+  function step() {
+    if (!msgs) return;
+    if (si >= SCRIPT.length) si = 0;
+    const m = SCRIPT[si++];
+    const el = document.createElement('div');
+    el.className = 'bub ' + m.who;
+    el.textContent = m.txt;
+    msgs.appendChild(el);
+    // 打字机「对方正在输入」
+    const typing = document.createElement('div');
+    typing.className = 'bub other typing';
+    typing.innerHTML = '<i></i><i></i><i></i>';
+    setTimeout(() => { typing.remove(); }, 900);
+    while (msgs.children.length > 4) msgs.removeChild(msgs.firstElementChild);
+    msgs.appendChild(typing);
+    setTimeout(() => { typing.remove(); msgs.appendChild(el); }, 950);
+  }
+  if (msgs) { step(); setInterval(step, 2600); }
+
+  // 即刻 feed（虚构）
+  const JK = [
+    { n: '产品小笔记', t: '即时通讯也算刚需，把两个平台合一个窗口是真需求 <span class="tag">#效率工具#</span>' },
+    { n: '前端摸鱼日记', t: '看看这个锁屏，毛玻璃下面还能看 AI 跑到第几步 <span class="tag">#桌面美化#</span>' },
+    { n: '独立开发日志', t: '从 idea 到上主页只花了三天，这就叫 vibe coding <span class="tag">#独立开发#</span>' },
+  ];
+  const jkEl = document.getElementById('mockJike');
+  if (jkEl) {
+    jkEl.innerHTML = JK.map((d, i) =>
+      `<div class="jkcard" style="animation-delay:${i * 0.08}s"><div class="jh"><span class="ja"></span><span class="jn">${d.n}</span></div><div class="jt">${d.t}</div><div class="jf"><span>👍 ${8 + i * 5}</span><span>💬 ${2 + i}</span></div></div>`
+    ).join('');
+  }
+
+// 分段控件实时切换
   seg.addEventListener('click', (e) => {
     const s = e.target.closest('span[data-tab]');
     if (!s) return;
