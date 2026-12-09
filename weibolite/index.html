@@ -522,13 +522,14 @@ tabs.forEach(t => t.addEventListener('click', () => {
     if (!assets.length) throw new Error('no assets');
     const label = (a) => {
       const n = a.name.toLowerCase();
-      if (n.includes('aarch64') || n.includes('arm64')) return 'Apple Silicon (M 系列)';
-      if (n.includes('x86_64') || n.includes('amd64')) return 'Intel';
+      if (/aarch64|arm64/.test(n)) return 'Apple Silicon';
+      if (/x86_64|x64|amd64|intel/.test(n)) return 'Intel';
       return a.name;
     };
+    const kind = (a) => (/\.dmg$/i.test(a.name) ? 'DMG 安装包' : 'App 便携包');
     const size = (a) => (a.size / 1048576).toFixed(1);
     const btn = (a) =>
-      `<a class="dl-btn" href="${a.browser_download_url}">⬇️ ${label(a)} · ${size(a)} MB</a>`;
+      `<a class="dl-btn" href="${a.browser_download_url}">⬇️ ${label(a)} · ${kind(a)} · ${size(a)} MB</a>`;
     const dmgs = assets.filter(a => a.name.endsWith('.dmg'));
     const others = assets.filter(a => !a.name.endsWith('.dmg'));
     const ver = rel.tag_name.replace(/^v/, '');
