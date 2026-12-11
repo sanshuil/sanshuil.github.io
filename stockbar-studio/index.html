@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stockbar Studio · 常驻菜单栏的股票行情面板</title>
+<meta name="description" content="Stockbar Studio — macOS / Windows 菜单栏股票行情面板。A股、港股、美股实时监控，持仓盈亏、分时 K 线、汇率换算，附 Agent HTTP API 供 AI 读取行情。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235b8def'/%3E%3Cpath d='M6 22l7-8 5 4 8-10' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 8h6v6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#111318; --muted:#6b7280; --line:#e7e9ee;
+    --accent:#5b8def; --accent2:#7c6cf0;
+    --grad:linear-gradient(135deg,#5b8def,#7c6cf0);
+    --shadow:0 20px 60px -20px rgba(20,30,60,.25);
+    --radius:20px;
+  }
+  [data-theme="dark"]{
+    --bg:#0e1016; --card:#171a23; --ink:#f4f6fb; --muted:#9aa3b2; --line:#262b38;
+    --shadow:0 24px 70px -22px rgba(0,0,0,.6);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","SF Pro Text","Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px) saturate(160%);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:17px}
+  .brand .logo{width:30px;height:30px;border-radius:8px;background:var(--grad);display:grid;place-items:center;color:#fff}
+  .nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:26px}
+  .nav a:hover{color:var(--ink)}
+  .nav .cta{color:#fff;background:var(--accent);padding:8px 15px;border-radius:10px;font-weight:600}
+  .themeToggle{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);width:34px;height:34px;border-radius:10px;font-size:15px;display:grid;place-items:center}
+
+  .hero{padding:92px 0 40px;text-align:center}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);padding:6px 13px;border-radius:999px;margin-bottom:22px}
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.18)}
+  h1{font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.sub{max-width:640px;margin:22px auto 0;color:var(--muted);font-size:clamp(16px,2.4vw,19px)}
+  .hero-actions{display:flex;gap:14px;justify-content:center;margin-top:34px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:12px;transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 14px 34px -12px rgba(91,141,239,.6)}
+  .btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+
+  /* 面板预览 */
+  .stage{padding:56px 0 20px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;max-width:560px;margin:0 auto}
+  .titlebar{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,#000 6%)}
+  .t{width:12px;height:12px;border-radius:50%}
+  .t1{background:#ff5f57}.t2{background:#febc2e}.t3{background:#28c840}
+  .titlebar .name{margin-left:auto;margin-right:auto;font-size:12.5px;color:var(--muted)}
+  .summary{margin:16px;border-radius:14px;padding:16px;background:linear-gradient(135deg,rgba(91,141,239,.14),rgba(124,108,240,.08));border:1px solid var(--line)}
+  .summary .lbl{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .summary .lbl i{width:6px;height:6px;border-radius:50%;background:#2ecc71;display:inline-block}
+  .summary .total{font-family:"SF Mono",ui-monospace,monospace;font-size:24px;font-weight:700;margin-top:6px}
+  .summary .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;font-size:12px}
+  .summary .grid b{display:block;font-family:"SF Mono",ui-monospace,monospace;font-size:13px;margin-top:3px}
+  .up{color:#ff4d4f}.down{color:#16a34a}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
+  .row .n{font-weight:600;font-size:14px}
+  .row .c{font-size:11px;color:var(--muted);font-family:"SF Mono",ui-monospace,monospace}
+  .row .p{text-align:right;font-family:"SF Mono",ui-monospace,monospace}
+  .row .p .pr{font-weight:700}
+  .row .p .ch{font-size:12px}
+
+  section{padding:64px 0}
+  h2{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.02em;text-align:center}
+  .sub2{text-align:center;color:var(--muted);margin:12px auto 36px;max-width:560px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:transform .15s,box-shadow .15s}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .card .ico{width:40px;height:40px;border-radius:11px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:19px;margin-bottom:14px}
+  .card h3{font-size:16.5px;font-weight:700;margin-bottom:7px}
+  .card p{font-size:13.5px;color:var(--muted)}
+  .card code{font-family:"SF Mono",ui-monospace,monospace;font-size:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:2px 6px;border-radius:5px}
+
+  pre{background:#0e1016;color:#d6e2ff;border-radius:14px;padding:20px 22px;overflow:auto;font-family:"SF Mono",ui-monospace,monospace;font-size:13px;line-height:1.8;border:1px solid var(--line)}
+  pre .c{color:#6b7a99}
+  pre .g{color:#7ee2a8}
+
+  .dl{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:34px;text-align:center}
+  .dl .ver{font-size:13px;color:var(--muted);margin-bottom:18px}
+  .dl .body{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .dl .note{font-size:13px;color:var(--muted);margin-top:20px}
+  .dl .sys{font-size:12px;color:var(--muted);margin-top:10px}
+
+  footer{border-top:1px solid var(--line);padding:34px 0;text-align:center;color:var(--muted);font-size:13px}
+  footer a{color:var(--accent);text-decoration:none}
+  @media (max-width:640px){.nav a{display:none}.hero{padding:64px 0 30px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <span class="logo">
+        <svg width="17" height="17" viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h5v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Stockbar Studio
+    </div>
+    <nav>
+      <a href="#features">功能</a>
+      <a href="#agent">Agent 接口</a>
+      <a href="#download">下载</a>
+      <a class="cta" href="https://github.com/sanshuil/Stockbar-Studio" target="_blank" rel="noopener">GitHub</a>
+      <button class="themeToggle" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'" title="切换主题">◐</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="badge"><span class="dot"></span>macOS 13+ · Windows 10+ · 开源免费</div>
+    <h1>常驻菜单栏的<br><span class="grad">股票行情面板</span></h1>
+    <p class="sub">A股、港股、美股实时监控。菜单栏一眼看涨跌，点开是毛玻璃面板：持仓盈亏、分时 K 线、汇率换算。还能让 AI Agent 直接读取你的行情。</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#download">⬇ 下载安装</a>
+      <a class="btn btn-ghost" href="https://github.com/sanshuil/Stockbar-Studio" target="_blank" rel="noopener">查看源码</a>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="panel">
+      <div class="titlebar">
+        <span class="t t1"></span><span class="t t2"></span><span class="t t3"></span>
+        <span class="name">Stockbar Studio</span>
+      </div>
+      <div class="summary">
+        <div class="lbl"><i></i>持仓总览</div>
+        <div class="total">¥ 1,130,349.52</div>
+        <div class="grid">
+          <div>今日盈亏<b class="up">+¥ 10,586.72</b></div>
+          <div>浮动盈亏<b class="up">+¥ 143,327.69</b></div>
+          <div>持仓市值<b>¥ 1,050,349.52</b></div>
+        </div>
+      </div>
+      <div class="row">
+        <div><div class="n">苹果</div><div class="c">us_aapl</div></div>
+        <div class="p"><div class="pr up">341.43</div><div class="ch down">-3.08%</div></div>
+      </div>
+      <div class="row">
+        <div><div class="n">英伟达</div><div class="c">us_nvda</div></div>
+        <div class="p"><div class="pr up">125.57</div><div class="ch down">-5.46%</div></div>
+      </div>
+      <div class="row">
+        <div><div class="n">美团-W</div><div class="c">hk03690</div></div>
+        <div class="p"><div class="pr down">80.35</div><div class="ch up">+0.44%</div></div>
+      </div>
+      <div class="row">
+        <div><div class="n">恒生科技ETF</div><div class="c">sh513130</div></div>
+        <div class="p"><div class="pr down">0.649</div><div class="ch up">+0.15%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <h2>为什么用它</h2>
+    <p class="sub2">不是又一个全功能行情终端——只做一件事：让你不离开手头工作，也能瞄一眼行情。</p>
+    <div class="grid">
+      <div class="card">
+        <div class="ico">📈</div>
+        <h3>菜单栏实时行情</h3>
+        <p>股票简称 + 涨跌幅常驻系统菜单栏，每 10 秒自动刷新。点击展开完整列表，再点某只直接弹出 K 线。</p>
+      </div>
+      <div class="card">
+        <div class="ico">🌏</div>
+        <h3>三大市场 · 汇率换算</h3>
+        <p>A股、港股、美股一个面板全看。盈亏默认换算成人民币，汇率实时抓取；也可切换本币显示。</p>
+      </div>
+      <div class="card">
+        <div class="ico">💰</div>
+        <h3>持仓盈亏</h3>
+        <p>为每只股票设成本价和股数，实时算浮动盈亏、今日盈亏、持仓市值，跨市场汇总。</p>
+      </div>
+      <div class="card">
+        <div class="ico">📊</div>
+        <h3>分时 K 线</h3>
+        <p>点击任意股票查看当日分时走势，含均价线、最高/最低/今开。美股覆盖盘前、盘中、盘后、夜盘完整时段。</p>
+      </div>
+      <div class="card">
+        <div class="ico">🎨</div>
+        <h3>现代毛玻璃 UI</h3>
+        <p>深浅双主题、红涨绿跌 / 绿涨红跌可切换，原生 macOS 一体化窗口设计。</p>
+      </div>
+      <div class="card">
+        <div class="ico">🔓</div>
+        <h3>免费公开数据源</h3>
+        <p>新浪财经、腾讯财经、Yahoo Finance，无需注册、无需 API Key。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="agent">
+    <h2>给 AI Agent 的行情接口</h2>
+    <p class="sub2">应用运行时在本机暴露 HTTP API，Claude Code、Alma、Cursor 等 agent 可直接读取行情和持仓，做分析、写策略、发提醒。</p>
+<pre><span class="c"># 所有自选股实时行情</span>
+curl http://127.0.0.1:8371/api/quotes
+
+<span class="c"># 持仓汇总</span>
+curl http://127.0.0.1:8371/api/portfolio
+<span class="g">{"day_pnl":2588.22,"float_pnl":40211.10,"market_value":199436.10}</span>
+
+<span class="c"># 搜索股票 / 分时数据 / 汇率</span>
+curl 'http://127.0.0.1:8371/api/search?q=苹果'
+curl 'http://127.0.0.1:8371/api/chart?symbol=us_aapl'
+curl http://127.0.0.1:8371/api/rates</pre>
+    <p class="sub2" style="margin-top:18px">共 7 个端点，仅监听本机回环地址。完整说明见 <a href="https://github.com/sanshuil/Stockbar-Studio/blob/master/docs/AGENT_API.md" target="_blank" rel="noopener" style="color:var(--accent)">docs/AGENT_API.md</a>。</p>
+  </section>
+
+  <section id="download">
+    <h2>下载安装</h2>
+    <p class="sub2">推 tag 自动构建，产物发布后此处自动显示。</p>
+    <div class="dl">
+      <div class="ver" id="dlVer">正在获取最新版本…</div>
+      <div class="body" id="dlBody">
+        <a class="btn btn-primary" href="https://github.com/sanshuil/Stockbar-Studio/releases" target="_blank" rel="noopener">前往 GitHub Releases →</a>
+      </div>
+      <div class="note" id="dlNote">打开 DMG 后，把 Stockbar Studio 拖入 <b>Applications</b> 文件夹即可。</div>
+      <div class="sys" id="dlSys">macOS 13+ / Windows 10+ · 免费 · 源码开源</div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    数据来自公开接口，可能延迟，仅供个人参考，不构成投资建议。<br>
+    <a href="https://github.com/sanshuil/Stockbar-Studio">GitHub</a> ·
+    <a href="https://github.com/sanshuil/Stockbar-Studio/blob/master/docs/AGENT_API.md">Agent API</a> ·
+    MIT License
+  </div>
+</footer>
+
+<script>
+  // 动态拉取最新 Release 下载资产
+  (async () => {
+    const ver=document.getElementById('dlVer');
+    const body=document.getElementById('dlBody');
+    const note=document.getElementById('dlNote');
+    const sys=document.getElementById('dlSys');
+    try {
+      const r=await fetch('https://api.github.com/repos/sanshuil/Stockbar-Studio/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const rel=await r.json();
+      const assets=rel.assets||[];
+      if(!assets.length) throw new Error('no assets');
+      const arch=a=>/arm64|aarch64|apple/i.test(a.name)?'Apple Silicon':(/x64|x86_64|intel/i.test(a.name)?'Intel':'');
+      const kind=a=>/\.dmg$/i.test(a.name)?'DMG':(/\.exe$/i.test(a.name)?'Windows 安装包':(/\.msi$/i.test(a.name)?'MSI':(/\.zip$/i.test(a.name)?'便携包':'')));
+      const sz=a=>a.size?` · ${(a.size/1048576).toFixed(1)} MB`:'';
+      const verTxt=rel.tag_name.replace(/^v/,'');
+      const date=new Date(rel.published_at).toLocaleDateString('zh-CN');
+      const btn=(a,cls)=>`<a class="${cls}" href="${a.browser_download_url}">⬇ ${arch(a)}${kind(a)?' · '+kind(a):''}${sz(a)}</a>`;
+      const dmgs=assets.filter(a=>/\.dmg$/i.test(a.name));
+      const wins=assets.filter(a=>/\.(exe|msi)$/i.test(a.name));
+      const rest=assets.filter(a=>!/\.dmg$|\.(exe|msi)$/i.test(a.name));
+      ver.textContent=`最新版本 · v${verTxt} · ${date}`;
+      body.innerHTML=
+        dmgs.map(a=>btn(a,'btn btn-primary')).join('')+
+        wins.map(a=>btn(a,'btn btn-ghost')).join('')+
+        rest.map(a=>btn(a,'btn btn-ghost')).join('');
+      note.innerHTML='打开 DMG 后，把 Stockbar Studio 拖入 <b>Applications</b> 文件夹即可。首次启动如遇安全提示，在「系统设置 → 隐私与安全性」中允许打开。';
+      sys.textContent=`macOS 13+ / Windows 10+ · ${assets.length} 个安装包 · 免费 · 源码开源`;
+    } catch(e) {
+      ver.textContent='最新版本';
+      body.innerHTML=`<a class="btn btn-primary" href="https://github.com/sanshuil/Stockbar-Studio/releases" target="_blank" rel="noopener">前往 GitHub Releases 下载 →</a>`;
+      note.textContent='首个版本构建中，发布后此处会自动显示下载按钮。';
+    }
+  })();
+</script>
+</body>
+</html>
