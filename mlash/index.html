@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Mlash · mihomo 内核的 macOS 桌面代理客户端</title>
+<meta name="description" content="Mlash — 基于 mihomo v1.19.x 内核的 macOS 桌面代理客户端，Tauri 2 + React + TypeScript + Rust 自研。从 Clash Verge Rev 只读迁移，系统代理与 TUN 双接管、写前快照可自动恢复。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f7cff'/%3E%3Cpath d='M9 23v-11l4.5 5.5L18 12v11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#111318; --muted:#6b7280; --line:#e7e9ee;
+    --accent:#4f7cff; --accent2:#8b5cf6; --accent3:#f472b6;
+    --grad:linear-gradient(135deg,#4f7cff,#8b5cf6 45%,#f472b6);
+    --shadow:0 20px 60px -20px rgba(20,30,60,.25);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0e1016; --card:#171a23; --ink:#f4f6fb; --muted:#9aa3b2; --line:#262b38;
+      --shadow:0 24px 70px -22px rgba(0,0,0,.6);
+    }
+  }
+  [data-theme="dark"]{
+    --bg:#0e1016; --card:#171a23; --ink:#f4f6fb; --muted:#9aa3b2; --line:#262b38;
+    --shadow:0 24px 70px -22px rgba(0,0,0,.6);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","SF Pro Text","Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ---------- top bar ---------- */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px) saturate(160%);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:17px}
+  .brand .logo{width:30px;height:30px;border-radius:8px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+  .nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:26px}
+  .nav a:hover{color:var(--ink)}
+  .themeToggle{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);width:34px;height:34px;border-radius:10px;font-size:15px;margin-left:26px;display:grid;place-items:center}
+
+  /* ---------- hero ---------- */
+  .hero{padding:92px 0 40px;text-align:center}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);padding:6px 13px;border-radius:999px;margin-bottom:22px}
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.18)}
+  h1{font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.sub{max-width:660px;margin:22px auto 0;color:var(--muted);font-size:clamp(15.5px,2.4vw,18.5px)}
+  .hero-actions{display:flex;gap:14px;justify-content:center;margin-top:34px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:12px;transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 14px 34px -12px rgba(79,124,255,.6)}
+  .btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+
+  /* ---------- sections ---------- */
+  .section{padding:80px 0}
+  .section h2{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.01em;text-align:center}
+  .section .lead{text-align:center;color:var(--muted);max-width:620px;margin:16px auto 46px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+  .feature{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
+  .feature .ic{width:46px;height:46px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:22px;margin-bottom:16px}
+  .feature h3{font-size:17px;font-weight:700;margin-bottom:8px}
+  .feature p{color:var(--muted);font-size:14.5px}
+  .feature .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .feature .tags span{font-size:11.5px;color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+
+  /* ---------- principles ---------- */
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;max-width:1000px;margin:0 auto}
+  .rule{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .rule .no{font-size:13px;font-weight:800;letter-spacing:.06em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .rule h3{font-size:15.5px;font-weight:700;margin:8px 0 6px}
+  .rule p{color:var(--muted);font-size:13.5px}
+
+  /* ---------- tech chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  .chip{font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+
+  /* ---------- mascot ---------- */
+  .mascotCard{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);max-width:430px;margin:0 auto;padding:34px;text-align:center}
+  .otterTile{display:inline-block;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 12%,transparent),color-mix(in srgb,var(--accent2) 12%,transparent));border-radius:18px;padding:16px 22px}
+  .otter{width:132px;height:132px;display:block;cursor:pointer;user-select:none;-webkit-user-select:none}
+  .otter .paw{transform-box:view-box;transform-origin:86px 84px}
+  .otter.waving .paw{animation:otterWave .45s ease-in-out 4}
+  @keyframes otterWave{0%,100%{transform:rotate(0)}30%{transform:rotate(-30deg)}70%{transform:rotate(16deg)}}
+  @media (prefers-reduced-motion: reduce){.otter.waving .paw{animation:none}}
+  .otterHint{margin-top:14px;font-size:14px;font-weight:600}
+  .otterNote{margin-top:6px;font-size:12.5px;color:var(--muted)}
+
+  /* ---------- footer ---------- */
+  footer{padding:46px 0 60px;text-align:center;color:var(--muted);font-size:13px}
+  footer .row{display:flex;gap:22px;justify-content:center;margin-bottom:14px}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:var(--ink)}
+
+  @media(max-width:600px){.hero{padding-top:64px}.nav a{display:none}.themeToggle{margin-left:0}.section{padding:60px 0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand"><span class="logo">M</span> Mlash</div>
+    <nav style="display:flex;align-items:center">
+      <a href="#features">功能</a>
+      <a href="#principles">原则</a>
+      <a href="#tech">技术栈</a>
+      <a href="#mascot">吉祥物</a>
+      <button class="themeToggle" id="themeBtn" title="切换明暗" aria-label="切换明暗">🌙</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="badge"><span class="dot"></span> macOS · mihomo v1.19.x 内核 · 开发中</div>
+    <h1>把代理客户端，<br><span class="grad">重新做对</span></h1>
+    <p class="sub">Mlash 是一款 macOS 桌面代理客户端：mihomo v1.19.x 内核，Tauri 2 + React + TypeScript + Rust 全自研。从 Clash Verge Rev 只读迁移、规则原样保留，系统代理与 TUN 双接管、随时可恢复。</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#features">了解特性 ↓</a>
+      <a class="btn btn-ghost" href="#mascot">🦦 见见吉祥物</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <h2>六件事，做到位</h2>
+    <p class="lead">迁移不失真、接管可恢复、内核可校验、菜单栏够轻、Agent 能用，还有一只水獭。</p>
+    <div class="grid">
+      <div class="feature">
+        <div class="ic">🔄</div>
+        <h3>只读迁移导入</h3>
+        <p>从 Clash Verge Rev 只读导入：先复制到 Mlash 自己的数据目录，再派生实际运行的配置。语义 Diff 逐条比对，导入前后完全等价。</p>
+        <div class="tags"><span>只读边界</span><span>语义 Diff</span><span>版本快照与回滚</span></div>
+      </div>
+      <div class="feature">
+        <div class="ic">🛡️</div>
+        <h3>双接管 · 可恢复</h3>
+        <p>系统代理与 TUN 双通道接管网络。写入系统设置前先做快照，崩溃或退出时自动恢复原状，并周期对账防止漂移。</p>
+        <div class="tags"><span>写前快照</span><span>崩溃自动恢复</span><span>周期对账</span></div>
+      </div>
+      <div class="feature">
+        <div class="ic">🔐</div>
+        <h3>内核可信</h3>
+        <p>自带 mihomo 内核，每次启动前做 SHA-256 校验，哈希不符即拒绝运行；应用内即可完成内核升级与回滚。</p>
+        <div class="tags"><span>SHA-256 校验</span><span>应用内升级</span><span>一键回滚</span></div>
+      </div>
+      <div class="feature">
+        <div class="ic">📊</div>
+        <h3>菜单栏轻量模式</h3>
+        <p>菜单栏图标标题实时刷新上下行速率，点开轻量面板即查即走；不占 Dock，也不出现在 Cmd-Tab 里。</p>
+        <div class="tags"><span>实时速率</span><span>轻量面板</span><span>不占 Dock</span></div>
+      </div>
+      <div class="feature">
+        <div class="ic">⌨️</div>
+        <h3>CLI 与 MCP 控制面</h3>
+        <p>桌面端、CLI 与 MCP 共用同一服务层：终端与 Agent 可以安全地查询状态、切换节点、管理内核；输出离开边界前统一脱敏。</p>
+        <div class="tags"><span>CLI</span><span>MCP</span><span>Agent 友好</span><span>输出脱敏</span></div>
+      </div>
+      <div class="feature">
+        <div class="ic">🦦</div>
+        <h3>黑白水獭</h3>
+        <p>吉祥物是一只黑白水獭，住在 Dock 与菜单栏图标里。点一点，它会朝你挥挥手。</p>
+        <div class="tags"><span>Dock 图标</span><span>菜单栏模板图</span><span>会挥手</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="principles">
+  <div class="wrap">
+    <h2>四条不动摇的原则</h2>
+    <p class="lead">宁可明确报错，也不静默撒谎。</p>
+    <div class="rules">
+      <div class="rule"><span class="no">01</span><h3>只读不越界</h3><p>对原客户端的数据目录只读不写；导入前先复制，原文件一个字节都不动。</p></div>
+      <div class="rule"><span class="no">02</span><h3>白名单字段</h3><p>运行配置只调整端口、回环控制器等白名单字段；节点、规则、策略组与 DNS 策略一律原样保留。</p></div>
+      <div class="rule"><span class="no">03</span><h3>阻断式校验</h3><p>资源缺失或内核预检失败时阻断激活与启动，绝不静默跳过任何一条规则。</p></div>
+      <div class="rule"><span class="no">04</span><h3>状态不撒谎</h3><p>数据目录级互斥锁串行化启停；「已就绪」以真实代理请求验证，「已启用」以系统真实状态为准。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tech">
+  <div class="wrap">
+    <h2>技术栈</h2>
+    <p class="lead">前端 React + TypeScript，壳层与后端 Rust，代理内核 mihomo，终端与 Agent 控制面走 CLI 与 MCP。</p>
+    <div class="chips">
+      <span class="chip">⚙️ Tauri 2</span>
+      <span class="chip">⚛️ React</span>
+      <span class="chip">🧩 TypeScript</span>
+      <span class="chip">🦀 Rust</span>
+      <span class="chip">🌊 mihomo</span>
+      <span class="chip">🔌 MCP</span>
+      <span class="chip">🍎 macOS</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="mascot">
+  <div class="wrap">
+    <h2>会挥手的黑白水獭</h2>
+    <p class="lead">Dock 图标与菜单栏轻量模式都是它。在这里点它一下试试。</p>
+    <div class="mascotCard">
+      <div class="otterTile">
+        <svg class="otter" id="otter" viewBox="0 0 120 120" role="img" aria-label="Mlash 吉祥物：黑白水獭">
+          <path d="M32 98q-15 3-20 14 15 3 26-6z" fill="#2e323b"/>
+          <ellipse cx="60" cy="90" rx="28" ry="21" fill="#2e323b"/>
+          <ellipse cx="60" cy="94" rx="16" ry="12" fill="#f7f8fa"/>
+          <ellipse cx="37" cy="87" rx="6" ry="9" fill="#2e323b" transform="rotate(20 37 87)"/>
+          <g class="paw">
+            <ellipse cx="90" cy="70" rx="6.5" ry="10" fill="#2e323b" transform="rotate(-32 90 70)"/>
+          </g>
+          <circle cx="39" cy="26" r="7" fill="#2e323b"/>
+          <circle cx="81" cy="26" r="7" fill="#2e323b"/>
+          <circle cx="39" cy="26" r="3" fill="#f7f8fa"/>
+          <circle cx="81" cy="26" r="3" fill="#f7f8fa"/>
+          <circle cx="60" cy="46" r="26" fill="#2e323b"/>
+          <ellipse cx="60" cy="55" rx="16" ry="12" fill="#f7f8fa"/>
+          <circle cx="50" cy="42" r="3.4" fill="#f7f8fa"/>
+          <circle cx="70" cy="42" r="3.4" fill="#f7f8fa"/>
+          <path d="M56 52q4-3 8 0-1 4-4 5-3-1-4-5z" fill="#2e323b"/>
+          <path d="M60 57q-3 4-6 2M60 57q3 4 6 2" stroke="#2e323b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M42 52h-11M42 56l-10 3M78 52h11M78 56l10 3" stroke="#8a93a6" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="otterHint" id="otterHint">👆 点我会挥手</p>
+      <p class="otterNote">应用遵循系统「减弱动态效果」偏好</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="row"><a href="/">返回首页</a></div>
+    <p>© 2026 Mlash · 隐藏介绍页，已设置 noindex，搜索引擎不收录</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('themeBtn');
+  var t=null;
+  try{t=localStorage.getItem('mlash-theme')}catch(e){}
+  if(!t) t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  root.setAttribute('data-theme',t);
+  btn.textContent=t==='dark'?'☀️':'🌙';
+  btn.onclick=function(){
+    t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',t);
+    try{localStorage.setItem('mlash-theme',t)}catch(e){}
+    btn.textContent=t==='dark'?'☀️':'🌙';
+  };
+
+  var otter=document.getElementById('otter'),hint=document.getElementById('otterHint'),timer=null;
+  if(otter){
+    otter.addEventListener('click',function(){
+      if(otter.classList.contains('waving')) return;
+      otter.classList.add('waving');
+      hint.textContent='👋 嗨！';
+      timer=setTimeout(function(){
+        otter.classList.remove('waving');
+        hint.textContent='👆 点我会挥手';
+      },2000);
+    });
+  }
+})();
+</script>
+</body>
+</html>
