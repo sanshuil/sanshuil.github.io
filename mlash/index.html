@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Mlash · mihomo 内核的 macOS 桌面代理客户端</title>
 <meta name="description" content="Mlash — 基于 mihomo v1.19.x 内核的 macOS 桌面代理客户端，Tauri 2 + React + TypeScript + Rust 自研。从 Clash Verge Rev 只读迁移，系统代理与 TUN 双接管、写前快照可自动恢复。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f7cff'/%3E%3Cpath d='M9 23v-11l4.5 5.5L18 12v11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icon.png">
 <style>
   :root{
     --bg:#f5f6f8; --card:#ffffff; --ink:#111318; --muted:#6b7280; --line:#e7e9ee;
@@ -78,11 +78,7 @@
   /* ---------- mascot ---------- */
   .mascotCard{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);max-width:430px;margin:0 auto;padding:34px;text-align:center}
   .otterTile{display:inline-block;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 12%,transparent),color-mix(in srgb,var(--accent2) 12%,transparent));border-radius:18px;padding:16px 22px}
-  .otter{width:132px;height:132px;display:block;cursor:pointer;user-select:none;-webkit-user-select:none}
-  .otter .paw{transform-box:view-box;transform-origin:86px 84px}
-  .otter.waving .paw{animation:otterWave .45s ease-in-out 4}
-  @keyframes otterWave{0%,100%{transform:rotate(0)}30%{transform:rotate(-30deg)}70%{transform:rotate(16deg)}}
-  @media (prefers-reduced-motion: reduce){.otter.waving .paw{animation:none}}
+  .otter{width:132px;height:132px;display:block;cursor:pointer;user-select:none;-webkit-user-select:none;border-radius:28px;box-shadow:0 14px 36px -14px rgba(20,30,60,.4)}
   .otterHint{margin-top:14px;font-size:14px;font-weight:600}
   .otterNote{margin-top:6px;font-size:12.5px;color:var(--muted)}
 
@@ -99,7 +95,7 @@
 
 <header>
   <div class="wrap nav">
-    <div class="brand"><span class="logo">M</span> Mlash</div>
+    <div class="brand"><span class="logo"><img src="icon.png" alt="" style="width:22px;height:22px;border-radius:6px;display:block"></span> Mlash</div>
     <nav style="display:flex;align-items:center">
       <a href="#features">功能</a>
       <a href="#principles">原则</a>
@@ -117,7 +113,7 @@
     <p class="sub">Mlash 是一款 macOS 桌面代理客户端：mihomo v1.19.x 内核，Tauri 2 + React + TypeScript + Rust 全自研。从 Clash Verge Rev 只读迁移、规则原样保留，系统代理与 TUN 双接管、随时可恢复。</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#features">了解特性 ↓</a>
-      <a class="btn btn-ghost" href="#mascot">🦦 见见吉祥物</a>
+      <a class="btn btn-ghost" href="#mascot"><img src="anim/dock-00.png" alt="" style="width:20px;height:20px;border-radius:5px;vertical-align:-4px"> 见见吉祥物</a>
     </div>
   </div>
 </section>
@@ -158,7 +154,7 @@
         <div class="tags"><span>CLI</span><span>MCP</span><span>Agent 友好</span><span>输出脱敏</span></div>
       </div>
       <div class="feature">
-        <div class="ic">🦦</div>
+        <div class="ic"><img src="icon.png" alt="" style="width:34px;height:34px;border-radius:9px;display:block"></div>
         <h3>黑白水獭</h3>
         <p>吉祥物是一只黑白水獭，住在 Dock 与菜单栏图标里。点一点，它会朝你挥挥手。</p>
         <div class="tags"><span>Dock 图标</span><span>菜单栏模板图</span><span>会挥手</span></div>
@@ -202,26 +198,7 @@
     <p class="lead">Dock 图标与菜单栏轻量模式都是它。在这里点它一下试试。</p>
     <div class="mascotCard">
       <div class="otterTile">
-        <svg class="otter" id="otter" viewBox="0 0 120 120" role="img" aria-label="Mlash 吉祥物：黑白水獭">
-          <path d="M32 98q-15 3-20 14 15 3 26-6z" fill="#2e323b"/>
-          <ellipse cx="60" cy="90" rx="28" ry="21" fill="#2e323b"/>
-          <ellipse cx="60" cy="94" rx="16" ry="12" fill="#f7f8fa"/>
-          <ellipse cx="37" cy="87" rx="6" ry="9" fill="#2e323b" transform="rotate(20 37 87)"/>
-          <g class="paw">
-            <ellipse cx="90" cy="70" rx="6.5" ry="10" fill="#2e323b" transform="rotate(-32 90 70)"/>
-          </g>
-          <circle cx="39" cy="26" r="7" fill="#2e323b"/>
-          <circle cx="81" cy="26" r="7" fill="#2e323b"/>
-          <circle cx="39" cy="26" r="3" fill="#f7f8fa"/>
-          <circle cx="81" cy="26" r="3" fill="#f7f8fa"/>
-          <circle cx="60" cy="46" r="26" fill="#2e323b"/>
-          <ellipse cx="60" cy="55" rx="16" ry="12" fill="#f7f8fa"/>
-          <circle cx="50" cy="42" r="3.4" fill="#f7f8fa"/>
-          <circle cx="70" cy="42" r="3.4" fill="#f7f8fa"/>
-          <path d="M56 52q4-3 8 0-1 4-4 5-3-1-4-5z" fill="#2e323b"/>
-          <path d="M60 57q-3 4-6 2M60 57q3 4 6 2" stroke="#2e323b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-          <path d="M42 52h-11M42 56l-10 3M78 52h11M78 56l10 3" stroke="#8a93a6" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
+        <img class="otter" id="otter" src="anim/dock-00.png" alt="Mlash 吉祥物：黑白水獭" draggable="false">
       </div>
       <p class="otterHint" id="otterHint">👆 点我会挥手</p>
       <p class="otterNote">应用遵循系统「减弱动态效果」偏好</p>
@@ -251,16 +228,24 @@
     btn.textContent=t==='dark'?'☀️':'🌙';
   };
 
-  var otter=document.getElementById('otter'),hint=document.getElementById('otterHint'),timer=null;
+  var otter=document.getElementById('otter'),hint=document.getElementById('otterHint'),playing=false;
+  var FRAMES=30,DURATION=3000;
   if(otter){
     otter.addEventListener('click',function(){
-      if(otter.classList.contains('waving')) return;
-      otter.classList.add('waving');
+      if(playing) return;
+      playing=true;
       hint.textContent='👋 嗨！';
-      timer=setTimeout(function(){
-        otter.classList.remove('waving');
-        hint.textContent='👆 点我会挥手';
-      },2000);
+      var start=performance.now();
+      (function step(now){
+        var i=Math.min(FRAMES-1,Math.floor((now-start)/DURATION*FRAMES));
+        otter.src='anim/dock-'+String(i).padStart(2,'0')+'.png';
+        if(now-start<DURATION){requestAnimationFrame(step)}
+        else{
+          otter.src='anim/dock-00.png';
+          hint.textContent='👆 点我会挥手';
+          playing=false;
+        }
+      })(start);
     });
   }
 })();
