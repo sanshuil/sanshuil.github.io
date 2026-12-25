@@ -29,78 +29,115 @@
   html{scroll-behavior:smooth}
   body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","SF Pro Text","Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .wrap-wide{max-width:1180px;margin:0 auto;padding:0 24px}
 
   /* ---------- top bar ---------- */
   header{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px) saturate(160%);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid var(--line)}
   .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
   .brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:17px}
-  .brand .logo{width:30px;height:30px;border-radius:8px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+  .brand .logo{width:30px;height:30px;border-radius:8px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;overflow:hidden}
+  .nav nav{display:flex;align-items:center}
   .nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:26px}
   .nav a:hover{color:var(--ink)}
   .themeToggle{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);width:34px;height:34px;border-radius:10px;font-size:15px;margin-left:26px;display:grid;place-items:center}
 
   /* ---------- hero ---------- */
-  .hero{padding:92px 0 40px;text-align:center}
+  .hero{padding:88px 0 34px;text-align:center}
   .badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);padding:6px 13px;border-radius:999px;margin-bottom:22px}
   .badge .dot{width:7px;height:7px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.18)}
   h1{font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
   h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p.sub{max-width:660px;margin:22px auto 0;color:var(--muted);font-size:clamp(15.5px,2.4vw,18.5px)}
+  .hero p.sub{max-width:660px;margin:22px auto 0;color:var(--muted);font-size:clamp(16px,2.4vw,19px)}
   .hero-actions{display:flex;gap:14px;justify-content:center;margin-top:34px;flex-wrap:wrap}
   .btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:12px;transition:transform .15s,box-shadow .15s}
   .btn:hover{transform:translateY(-2px)}
   .btn-primary{background:var(--grad);color:#fff;box-shadow:0 14px 34px -12px rgba(79,124,255,.6)}
   .btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 
+  /* ---------- live demo ---------- */
+  .stage{padding:30px 0 10px}
+  .demo-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;max-width:900px;margin:0 auto 16px}
+  .demo-tag{font-size:12px;font-weight:700;color:#fff;background:var(--grad);padding:5px 12px;border-radius:999px;white-space:nowrap}
+  .demo-hint{font-size:12.5px;color:var(--muted);text-align:center}
+  .demo-open{font-size:12.5px;color:var(--accent);text-decoration:none;font-weight:700;white-space:nowrap}
+  .app-window{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+  .app-bar{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,#000 6%)}
+  .t{width:12px;height:12px;border-radius:50%;flex:none}
+  .t1{background:#ff5f57}.t2{background:#febc2e}.t3{background:#28c840}
+  .app-bar .title{margin:0 auto;font-size:12.5px;color:var(--muted);letter-spacing:.01em}
+  .app-bar .chip{font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .app-viewport{position:relative;overflow:hidden;background:#0e1016;height:720px}
+  .app-viewport iframe{width:1120px;height:720px;border:none;display:block;transform-origin:top left;background:#0e1016}
+  .demo-foot{text-align:center;font-size:12.5px;color:var(--muted);margin-top:14px}
+  .demo-mobile{display:none;text-align:center;font-size:12.5px;color:var(--muted);margin-top:6px}
+  .demo-foot b{color:var(--ink);font-weight:600}
+
   /* ---------- sections ---------- */
-  .section{padding:80px 0}
-  .section h2{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.01em;text-align:center}
-  .section .lead{text-align:center;color:var(--muted);max-width:620px;margin:16px auto 46px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
-  .feature{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
-  .feature .ic{width:46px;height:46px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:22px;margin-bottom:16px}
-  .feature h3{font-size:17px;font-weight:700;margin-bottom:8px}
-  .feature p{color:var(--muted);font-size:14.5px}
-  .feature .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-  .feature .tags span{font-size:11.5px;color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+  .section{padding:78px 0}
+  .section h2{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.02em;text-align:center}
+  .lead{text-align:center;color:var(--muted);max-width:620px;margin:14px auto 44px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;transition:transform .15s,box-shadow .15s}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .card .ic{width:42px;height:42px;border-radius:12px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:20px;margin-bottom:14px}
+  .card h3{font-size:16.5px;font-weight:700;margin-bottom:7px}
+  .card p{color:var(--muted);font-size:13.5px}
+  .card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
+  .card .tags span{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
 
   /* ---------- principles ---------- */
-  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;max-width:1000px;margin:0 auto}
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:1060px;margin:0 auto}
   .rule{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
   .rule .no{font-size:13px;font-weight:800;letter-spacing:.06em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .rule h3{font-size:15.5px;font-weight:700;margin:8px 0 6px}
   .rule p{color:var(--muted);font-size:13.5px}
 
+  /* ---------- CLI / MCP ---------- */
+  .agent{max-width:820px;margin:0 auto}
+  .agent pre{background:#0e1016;color:#d6e2ff;border-radius:16px;padding:22px 24px;overflow:auto;font-family:"SF Mono",ui-monospace,monospace;font-size:13px;line-height:1.85;border:1px solid var(--line)}
+  .agent pre .c{color:#6b7a99}
+  .agent pre .g{color:#7ee2a8}
+  .agent .note{text-align:center;font-size:13px;color:var(--muted);margin-top:16px}
+  .agent .note code{font-family:"SF Mono",ui-monospace,monospace;font-size:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:2px 6px;border-radius:5px}
+
   /* ---------- tech chips ---------- */
   .chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
   .chip{font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 
-  /* ---------- mascot ---------- */
-  .mascotCard{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);max-width:430px;margin:0 auto;padding:34px;text-align:center}
-  .otterTile{display:inline-block;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 12%,transparent),color-mix(in srgb,var(--accent2) 12%,transparent));border-radius:18px;padding:16px 22px}
-  .otter{width:132px;height:132px;display:block;cursor:pointer;user-select:none;-webkit-user-select:none;border-radius:28px;box-shadow:0 14px 36px -14px rgba(20,30,60,.4)}
-  .otterHint{margin-top:14px;font-size:14px;font-weight:600}
-  .otterNote{margin-top:6px;font-size:12.5px;color:var(--muted)}
-
   /* ---------- footer ---------- */
-  footer{padding:46px 0 60px;text-align:center;color:var(--muted);font-size:13px}
-  footer .row{display:flex;gap:22px;justify-content:center;margin-bottom:14px}
+  footer{border-top:1px solid var(--line);padding:34px 0 46px;text-align:center;color:var(--muted);font-size:13px}
+  .easterOtter{display:inline-block;cursor:pointer;margin-bottom:16px;opacity:.42;transition:opacity .2s,transform .2s}
+  .easterOtter:hover{opacity:.85;transform:translateY(-2px)}
+  .easterOtter img{display:block;width:92px;height:auto;user-select:none;-webkit-user-select:none;mix-blend-mode:multiply}
+  [data-theme="dark"] .easterOtter img{filter:invert(1);mix-blend-mode:screen}
+  footer .row{display:flex;gap:22px;justify-content:center;margin-bottom:12px}
   footer a{color:var(--muted);text-decoration:none}
   footer a:hover{color:var(--ink)}
 
-  @media(max-width:600px){.hero{padding-top:64px}.nav a{display:none}.themeToggle{margin-left:0}.section{padding:60px 0}}
+  @media(max-width:720px){
+    .nav a{display:none}
+    .themeToggle{margin-left:0}
+    .hero{padding:64px 0 22px}
+    .section{padding:56px 0}
+    .app-bar .chip{display:none}
+    .demo-mobile{display:block}
+  }
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap nav">
-    <div class="brand"><span class="logo"><img src="icon.png" alt="" style="width:22px;height:22px;border-radius:6px;display:block"></span> Mlash</div>
-    <nav style="display:flex;align-items:center">
+    <div class="brand">
+      <span class="logo"><img src="icon.png" alt="" style="width:22px;height:22px;border-radius:6px;display:block"></span>
+      Mlash
+    </div>
+    <nav>
+      <a href="#demo">演示</a>
       <a href="#features">功能</a>
       <a href="#principles">原则</a>
+      <a href="#agent">控制面</a>
       <a href="#tech">技术栈</a>
-      <a href="#mascot">吉祥物</a>
       <button class="themeToggle" id="themeBtn" title="切换明暗" aria-label="切换明暗">🌙</button>
     </nav>
   </div>
@@ -108,56 +145,78 @@
 
 <section class="hero">
   <div class="wrap">
-    <div class="badge"><span class="dot"></span> macOS · mihomo v1.19.x 内核 · 开发中</div>
+    <div class="badge"><span class="dot"></span>macOS · mihomo v1.19.x 内核 · 开发中</div>
     <h1>把代理客户端，<br><span class="grad">重新做对</span></h1>
-    <p class="sub">Mlash 是一款 macOS 桌面代理客户端：mihomo v1.19.x 内核，Tauri 2 + React + TypeScript + Rust 全自研。从 Clash Verge Rev 只读迁移、规则原样保留，系统代理与 TUN 双接管、随时可恢复。</p>
+    <p class="sub">Mlash 是自研的 macOS 桌面代理客户端：内核用 mihomo v1.19.x，壳是 Tauri 2 + React + TypeScript + Rust。从 Clash Verge Rev 只读迁移，规则原样带过来；系统代理与 TUN 双接管，随时能恢复原状。</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#features">了解特性 ↓</a>
-      <a class="btn btn-ghost" href="#mascot"><img src="anim/dock-00.png" alt="" style="width:20px;height:20px;border-radius:5px;vertical-align:-4px"> 见见吉祥物</a>
+      <a class="btn btn-primary" href="#demo">🎮 进入真实界面</a>
+      <a class="btn btn-ghost" href="#features">了解特性 ↓</a>
     </div>
+  </div>
+</section>
+
+<section class="stage" id="demo">
+  <div class="wrap-wide">
+    <div class="demo-head">
+      <span class="demo-tag">🎮 可交互演示</span>
+      <span class="demo-hint">不是截图——这就是 Mlash 的前端，真的在浏览器里跑。点左侧翻页、切明暗、到「连接 → 流向」看实时拓扑；数据为合成演示数据。</span>
+      <a class="demo-open" href="demo/" target="_blank" rel="noopener">全屏体验 ↗</a>
+    </div>
+    <div class="app-window">
+      <div class="app-bar">
+        <span class="t t1"></span><span class="t t2"></span><span class="t t3"></span>
+        <span class="title">Mlash — 演示模式</span>
+        <span class="chip">合成数据</span>
+      </div>
+      <div class="app-viewport" id="appViewport">
+        <iframe id="appFrame" src="demo/?page=home" title="Mlash 可交互演示（真实前端 + 合成数据）" allow="clipboard-write"></iframe>
+      </div>
+    </div>
+    <p class="demo-foot"><b>线路</b> 里换节点 · <b>分流</b> 里看规则落位 · <b>连接 → 流向</b> 看请求怎么走 · <b>设置</b> 里切 TUN 与系统代理。随便点，不会动到你的电脑。</p>
+    <p class="demo-mobile">屏幕有点窄，演示窗口被缩得很小——点上面的「全屏体验」看完整界面更舒服。</p>
   </div>
 </section>
 
 <section class="section" id="features">
   <div class="wrap">
     <h2>六件事，做到位</h2>
-    <p class="lead">迁移不失真、接管可恢复、内核可校验、菜单栏够轻、Agent 能用，还有一只水獭。</p>
+    <p class="lead">迁移不失真、接管可恢复、内核可校验、菜单栏够轻、Agent 能用。</p>
     <div class="grid">
-      <div class="feature">
+      <div class="card">
         <div class="ic">🔄</div>
         <h3>只读迁移导入</h3>
-        <p>从 Clash Verge Rev 只读导入：先复制到 Mlash 自己的数据目录，再派生实际运行的配置。语义 Diff 逐条比对，导入前后完全等价。</p>
+        <p>从 Clash Verge Rev 只读导入：先把配置复制进 Mlash 自己的目录，再派生实际运行的那份。语义 Diff 逐条比对，导入前后等价。</p>
         <div class="tags"><span>只读边界</span><span>语义 Diff</span><span>版本快照与回滚</span></div>
       </div>
-      <div class="feature">
+      <div class="card">
         <div class="ic">🛡️</div>
         <h3>双接管 · 可恢复</h3>
-        <p>系统代理与 TUN 双通道接管网络。写入系统设置前先做快照，崩溃或退出时自动恢复原状，并周期对账防止漂移。</p>
+        <p>系统代理和 TUN 两条路接管网络。动系统设置之前先留快照，崩溃或退出自动恢复，每 10 秒再对一次账防漂移。</p>
         <div class="tags"><span>写前快照</span><span>崩溃自动恢复</span><span>周期对账</span></div>
       </div>
-      <div class="feature">
+      <div class="card">
         <div class="ic">🔐</div>
         <h3>内核可信</h3>
-        <p>自带 mihomo 内核，每次启动前做 SHA-256 校验，哈希不符即拒绝运行；应用内即可完成内核升级与回滚。</p>
+        <p>自带 mihomo 内核，每次启动前做 SHA-256 校验，哈希对不上就拒绝运行；升级和回滚都在应用里完成。</p>
         <div class="tags"><span>SHA-256 校验</span><span>应用内升级</span><span>一键回滚</span></div>
       </div>
-      <div class="feature">
+      <div class="card">
         <div class="ic">📊</div>
         <h3>菜单栏轻量模式</h3>
-        <p>菜单栏图标标题实时刷新上下行速率，点开轻量面板即查即走；不占 Dock，也不出现在 Cmd-Tab 里。</p>
+        <p>菜单栏标题就是实时上下行速率，点开是轻量面板，看一眼就走。不占 Dock，也不进 Cmd-Tab。</p>
         <div class="tags"><span>实时速率</span><span>轻量面板</span><span>不占 Dock</span></div>
       </div>
-      <div class="feature">
+      <div class="card">
+        <div class="ic">🧭</div>
+        <h3>看得懂的分流</h3>
+        <p>策略组、规则、订阅和实时连接串成一条线：哪条规则落到哪个组、哪个出口，一条请求走了哪条链路，当场点开看。</p>
+        <div class="tags"><span>流向拓扑</span><span>规则落位</span><span>连接链路</span></div>
+      </div>
+      <div class="card">
         <div class="ic">⌨️</div>
         <h3>CLI 与 MCP 控制面</h3>
-        <p>桌面端、CLI 与 MCP 共用同一服务层：终端与 Agent 可以安全地查询状态、切换节点、管理内核；输出离开边界前统一脱敏。</p>
+        <p>桌面端、CLI、MCP 共用同一套服务层：终端和 Agent 都能查状态、切节点、管内核；出门之前统一脱敏。</p>
         <div class="tags"><span>CLI</span><span>MCP</span><span>Agent 友好</span><span>输出脱敏</span></div>
-      </div>
-      <div class="feature">
-        <div class="ic"><img src="icon.png" alt="" style="width:34px;height:34px;border-radius:9px;display:block"></div>
-        <h3>黑白水獭</h3>
-        <p>吉祥物是一只黑白水獭，住在 Dock 与菜单栏图标里。点一点，它会朝你挥挥手。</p>
-        <div class="tags"><span>Dock 图标</span><span>菜单栏模板图</span><span>会挥手</span></div>
       </div>
     </div>
   </div>
@@ -168,10 +227,35 @@
     <h2>四条不动摇的原则</h2>
     <p class="lead">宁可明确报错，也不静默撒谎。</p>
     <div class="rules">
-      <div class="rule"><span class="no">01</span><h3>只读不越界</h3><p>对原客户端的数据目录只读不写；导入前先复制，原文件一个字节都不动。</p></div>
-      <div class="rule"><span class="no">02</span><h3>白名单字段</h3><p>运行配置只调整端口、回环控制器等白名单字段；节点、规则、策略组与 DNS 策略一律原样保留。</p></div>
-      <div class="rule"><span class="no">03</span><h3>阻断式校验</h3><p>资源缺失或内核预检失败时阻断激活与启动，绝不静默跳过任何一条规则。</p></div>
-      <div class="rule"><span class="no">04</span><h3>状态不撒谎</h3><p>数据目录级互斥锁串行化启停；「已就绪」以真实代理请求验证，「已启用」以系统真实状态为准。</p></div>
+      <div class="rule"><span class="no">01</span><h3>只读不越界</h3><p>对原客户端的数据目录只读不写；导入先复制，原文件一个字节都不动。</p></div>
+      <div class="rule"><span class="no">02</span><h3>白名单字段</h3><p>运行配置只改端口、回环控制器这类白名单字段；节点、规则、策略组、DNS 策略原样保留。</p></div>
+      <div class="rule"><span class="no">03</span><h3>阻断式校验</h3><p>资源缺失或内核预检失败就阻断激活和启动，绝不静默跳过任何一条规则。</p></div>
+      <div class="rule"><span class="no">04</span><h3>状态不撒谎</h3><p>数据目录级互斥锁串行化启停；「已就绪」要真实代理请求验证，「已启用」以系统真实状态为准。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="agent">
+  <div class="wrap">
+    <h2>给终端与 AI Agent 的控制面</h2>
+    <p class="lead">桌面端、CLI 和 MCP 是同一套服务层、同一个数据目录、同一组端口。让 Agent 看一眼状态、换个节点、查条连接，一条命令就够。</p>
+    <div class="agent">
+<pre><span class="c"># 状态与诊断（--json 给脚本和 Agent 解析）</span>
+mlash_cli status --json
+mlash_cli diagnostics --json
+
+<span class="c"># 运行态：看清策略组、换节点、测延迟、查连接</span>
+mlash_cli proxy list --json
+mlash_cli proxy select "🚀 节点选择" "🇭🇰 香港 01"
+mlash_cli proxy delay "🇭🇰 香港 01" --json
+mlash_cli connections list --json
+
+<span class="c"># 只读导入 Clash Verge 配置（默认不激活、不启动内核）</span>
+mlash_cli profiles import --verge --json
+
+<span class="c"># MCP：同一套能力以 stdio JSON-RPC 暴露给 Agent</span>
+<span class="g">mlash_cli mcp</span></pre>
+      <p class="note">读接口标只读，写接口写清 <code>destructiveHint</code>；输出离开边界前统一脱敏——不泄露 controller secret、订阅 URL 和节点凭据。</p>
     </div>
   </div>
 </section>
@@ -179,7 +263,7 @@
 <section class="section" id="tech">
   <div class="wrap">
     <h2>技术栈</h2>
-    <p class="lead">前端 React + TypeScript，壳层与后端 Rust，代理内核 mihomo，终端与 Agent 控制面走 CLI 与 MCP。</p>
+    <p class="lead">React + TypeScript 写界面，Rust 写壳和后端，mihomo 当内核，终端和 Agent 走 CLI 与 MCP。</p>
     <div class="chips">
       <span class="chip">⚙️ Tauri 2</span>
       <span class="chip">⚛️ React</span>
@@ -192,24 +276,11 @@
   </div>
 </section>
 
-<section class="section" id="mascot">
-  <div class="wrap">
-    <h2>会挥手的黑白水獭</h2>
-    <p class="lead">Dock 图标与菜单栏轻量模式都是它。在这里点它一下试试。</p>
-    <div class="mascotCard">
-      <div class="otterTile">
-        <img class="otter" id="otter" src="anim/dock-00.png" alt="Mlash 吉祥物：黑白水獭" draggable="false">
-      </div>
-      <p class="otterHint" id="otterHint">👆 点我会挥手</p>
-      <p class="otterNote">应用遵循系统「减弱动态效果」偏好</p>
-    </div>
-  </div>
-</section>
-
 <footer>
   <div class="wrap">
-    <div class="row"><a href="/">返回首页</a></div>
-    <p>© 2026 Mlash · 隐藏介绍页，已设置 noindex，搜索引擎不收录</p>
+    <span class="easterOtter" role="img" aria-label="Mlash"><img id="otter" src="otter-wave-still.png" alt="" width="92" height="52" draggable="false"></span>
+    <div class="row"><a href="/">返回首页</a><a href="#demo">演示</a><a href="#features">功能</a></div>
+    <p>© 2026 Mlash · 隐藏介绍页（noindex）· 演示数据为合成模拟</p>
   </div>
 </footer>
 
@@ -221,31 +292,47 @@
   if(!t) t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
   root.setAttribute('data-theme',t);
   btn.textContent=t==='dark'?'☀️':'🌙';
+
+  var frame=document.getElementById('appFrame');
+  function syncTheme(){
+    if(!frame||!frame.contentWindow) return;
+    try{frame.contentWindow.postMessage({type:'mlash-demo-theme',theme:root.getAttribute('data-theme')},'*')}catch(e){}
+  }
+  if(frame){frame.addEventListener('load',function(){syncTheme()})}
   btn.onclick=function(){
     t=root.getAttribute('data-theme')==='dark'?'light':'dark';
     root.setAttribute('data-theme',t);
     try{localStorage.setItem('mlash-theme',t)}catch(e){}
     btn.textContent=t==='dark'?'☀️':'🌙';
+    syncTheme();
   };
 
-  var otter=document.getElementById('otter'),hint=document.getElementById('otterHint'),playing=false;
-  var FRAMES=30,DURATION=3000;
+  /* 演示窗口缩放：内部按 1120×720 的真实桌面窗口尺寸渲染，按容器宽度等比缩放 */
+  var vp=document.getElementById('appViewport');
+  var DESIGN_W=1120, DESIGN_H=720;
+  function fitDemo(){
+    if(!vp||!frame) return;
+    var k=vp.clientWidth/DESIGN_W;
+    frame.style.transform='scale('+k+')';
+    vp.style.height=Math.round(DESIGN_H*k)+'px';
+  }
+  fitDemo();
+  window.addEventListener('resize', fitDemo);
+  window.addEventListener('load', fitDemo);
+
+  /* 页脚的小水獭：点一下播放真实 App 的同款挥手动图（3 秒一轮），播完回到静帧 */
+  var otter=document.getElementById('otter'),playing=false;
+  var OTTER_STILL='otter-wave-still.png', OTTER_GIF='otter-wave.gif', OTTER_MS=3000;
+  var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(otter){
     otter.addEventListener('click',function(){
-      if(playing) return;
+      if(playing||reduceMotion) return;
       playing=true;
-      hint.textContent='👋 嗨！';
-      var start=performance.now();
-      (function step(now){
-        var i=Math.min(FRAMES-1,Math.floor((now-start)/DURATION*FRAMES));
-        otter.src='anim/dock-'+String(i).padStart(2,'0')+'.png';
-        if(now-start<DURATION){requestAnimationFrame(step)}
-        else{
-          otter.src='anim/dock-00.png';
-          hint.textContent='👆 点我会挥手';
-          playing=false;
-        }
-      })(start);
+      otter.src=OTTER_GIF;
+      window.setTimeout(function(){
+        otter.src=OTTER_STILL;
+        playing=false;
+      },OTTER_MS);
     });
   }
 })();
